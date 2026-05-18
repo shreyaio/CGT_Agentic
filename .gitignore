@@ -1,0 +1,54 @@
+# --- Environment Variables & Secrets ---
+.env
+.env.txt
+secrets.json
+
+# --- Python & Cache Directories ---
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# --- Virtual Environments ---
+venv/
+.venv/
+env/
+ENV/
+lib/
+lib64/
+bin/
+include/
+share/
+pip-selfcheck.json
+
+# --- Local Project Data & Exports ---
+# Ignore all downloaded raw data and run logs but allow the folders to exist via .gitkeep
+data/fulltext/*
+!data/fulltext/.gitkeep
+data/exports/*
+!data/exports/.gitkeep
+
+# --- OS Specific Files ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- IDE & Editor Settings ---
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+*~
+
+# --- Run & Error Logs ---
+*.log
+audit_err.log
+audit_err_utf8.log
+traceback_specter.txt
