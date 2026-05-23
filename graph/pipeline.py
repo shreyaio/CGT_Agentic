@@ -1,5 +1,6 @@
 """
 LangGraph StateGraph wiring, nodes, transition edges, and checkpoint saver configs.
+Supports the final integrated Phase 10 V2 topology.
 """
 
 import os
@@ -8,12 +9,15 @@ from langgraph.graph import StateGraph, START, END
 from langgraph.checkpoint.memory import MemorySaver
 
 from graph.state import PipelineState
+from agents.query_expansion_agent import query_expansion_agent
 from agents.ingest_agent import ingest_agent
+from agents.salience_filter_agent import salience_filter_agent
 from agents.sensing_agent import sensing_agent
-from agents.coding_agent import coding_agent
-from agents.groundedness_agent import groundedness_agent
+from agents.bertopic_coding_agent import bertopic_coding_agent
+from agents.groundedness_agent_v2 import groundedness_agent_v2
 from agents.clustering_agent import clustering_agent
 from agents.relational_agent import relational_agent
+from evaluation.evaluation_agent import evaluation_agent
 from config import settings
 from utils.logging_utils import get_logger
 
@@ -31,12 +35,10 @@ def error_handler(state: PipelineState) -> PipelineState:
     os.makedirs(export_dir, exist_ok=True)
     snapshot_path = os.path.join(export_dir, f"error_state_{run_id}.json")
     
-    # Serialize state safely
     try:
         serializable_state = {}
         for k, v in state.items():
             try:
-                # Test serializability
                 json.dumps({k: v})
                 serializable_state[k] = v
             except TypeError:
@@ -49,8 +51,20 @@ def error_handler(state: PipelineState) -> PipelineState:
         logger.error(f"Failed to write error state snapshot: {str(e)}")
         
     raise RuntimeError(
-        f"Pipeline run '{run_id}' aborted. Critical intermediate qualitative results are empty."
+        f"Pipeline run '{run_id}' aborted. Critical qualitative results are empty."
     )
+
+def route_ingest(state: PipelineState) -> str:
+    """
+    Router edge after ingestion human review.
+    If the human requested a rerun with a new query, loops back to query_expansion.
+    Otherwise continues to salience_filter.
+    """
+    decisions = state.get("hi1_decisions")
+    if decisions and decisions.get("action") == "rerun":
+        logger.info("Routing back to query_expansion for corpus rerun...")
+        return "rerun"
+    return "continue"
 
 def check_groundedness(state: PipelineState) -> str:
     """
@@ -74,6 +88,19 @@ def check_clustering(state: PipelineState) -> str:
         return "error"
     return "continue"
 
+def isr_export_node(state: PipelineState) -> PipelineState:
+    """
+    Stage 9: ISR Appendix Exporter node.
+    """
+    run_id = state.get("run_id", "test_run")
+    query = state.get("query", "qualitative analysis")
+    
+    from utils.isr_exporter import export_isr_appendix
+    export_isr_appendix(run_id, query, state)
+    
+    state["isr_export_complete"] = True
+    return state
+
 def create_pipeline():
     """
     Constructs, wires, and compiles the LangGraph StateGraph pipeline.
@@ -83,23 +110,38 @@ def create_pipeline():
     workflow = StateGraph(PipelineState)
     
     # 1. Register all nodes
+    workflow.add_node("query_expansion_node", query_expansion_agent)
     workflow.add_node("ingest", ingest_agent)
+    workflow.add_node("salience_filter", salience_filter_agent)
     workflow.add_node("sensing", sensing_agent)
-    workflow.add_node("coding", coding_agent)
-    workflow.add_node("groundedness", groundedness_agent)
+    workflow.add_node("bertopic_coding", bertopic_coding_agent)
+    workflow.add_node("groundedness_v2", groundedness_agent_v2)
     workflow.add_node("clustering", clustering_agent)
     workflow.add_node("relational", relational_agent)
+    workflow.add_node("evaluation", evaluation_agent)
+    workflow.add_node("isr_export", isr_export_node)
     workflow.add_node("error_handler", error_handler)
     
     # 2. Add sequential transitions
-    workflow.add_edge(START, "ingest")
-    workflow.add_edge("ingest", "sensing")
-    workflow.add_edge("sensing", "coding")
-    workflow.add_edge("coding", "groundedness")
+    workflow.add_edge(START, "query_expansion_node")
+    workflow.add_edge("query_expansion_node", "ingest")
     
     # 3. Add conditional routing edges
     workflow.add_conditional_edges(
-        "groundedness",
+        "ingest",
+        route_ingest,
+        {
+            "rerun": "query_expansion_node",
+            "continue": "salience_filter"
+        }
+    )
+    
+    workflow.add_edge("salience_filter", "sensing")
+    workflow.add_edge("sensing", "bertopic_coding")
+    workflow.add_edge("bertopic_coding", "groundedness_v2")
+    
+    workflow.add_conditional_edges(
+        "groundedness_v2",
         check_groundedness,
         {
             "continue": "clustering",
@@ -117,7 +159,10 @@ def create_pipeline():
     )
     
     # 4. Final step loops to completion
-    workflow.add_edge("relational", END)
+    workflow.add_edge("relational", "evaluation")
+    workflow.add_edge("evaluation", "isr_export")
+    workflow.add_edge("isr_export", END)
+    workflow.add_edge("error_handler", END)
     
     # 5. Compile with standard LangGraph memory checkpointer
     memory = MemorySaver()

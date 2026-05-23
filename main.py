@@ -1,12 +1,15 @@
 """
 Main entry point CLI for the CGT Multi-Agent Grounded Theory Pipeline.
+Supports the final integrated Phase 10 V2 features.
 """
 
 import os
 import sys
 import argparse
 import time
+import re
 from datetime import datetime
+from typing import Tuple
 
 # Load env variables and setup logging
 from dotenv import load_dotenv
@@ -16,11 +19,29 @@ from utils.logging_utils import get_logger
 from config import settings
 from db.supabase_client import get_client
 from graph.pipeline import create_pipeline
-from evaluation.baseline_tfidf import run_baseline_tfidf
-from evaluation.baseline_embeddings import run_baseline_embeddings
-from evaluation.baseline_single_agent import run_baseline_single_agent
+from utils.db_wipe import wipe_run
+from utils.observability import pipeline_header
+from rich.console import Console
 
 logger = get_logger("main")
+console = Console()
+
+def prompt_query() -> Tuple[str, str]:
+    """Prompts the user interactively for a query and tag if not provided."""
+    console.print("\n[bold blue]CGT Multi-Agent Pipeline v2[/bold blue]")
+    query = console.input("[bold]Enter your research query:[/bold]\n> ").strip()
+    if not query:
+        query = console.input("> ").strip()
+    if not query:
+        console.print("No query entered. Exiting.")
+        sys.exit(0)
+        
+    tag = console.input("[bold]Enter a short run tag (alphanumeric + underscores):[/bold]\n> ").strip()
+    while not tag or not re.match(r'^[a-zA-Z0-9_]{1,30}$', tag):
+        console.print("[red]Invalid tag. Must be alphanumeric + underscores, 1-30 chars.[/red]")
+        tag = console.input("> ").strip()
+        
+    return query, tag
 
 def main():
     parser = argparse.ArgumentParser(
@@ -29,13 +50,13 @@ def main():
     parser.add_argument(
         "--query", 
         type=str, 
-        required=True, 
+        default=None, 
         help="Research query for academic paper retrieval."
     )
     parser.add_argument(
         "--tag", 
         type=str, 
-        required=True, 
+        default=None, 
         help="Short alphanumeric label/tag for this run."
     )
     parser.add_argument(
@@ -94,6 +115,8 @@ def main():
             run_resp = supabase.table("runs").select("*").eq("id", run_id).execute()
             if not run_resp.data:
                 raise ValueError(f"Run ID '{run_id}' not found in Supabase 'runs' table.")
+            query = run_resp.data[0].get("query", "resumed query")
+            tag = run_resp.data[0].get("query_tag", "resumed_tag")
         except Exception as e:
             logger.error(f"Failed to query database for resume validation: {str(e)}")
             sys.exit(1)
@@ -103,10 +126,12 @@ def main():
         
         if not state_snapshot.next:
             logger.warning(f"Run '{run_id}' is already in a completed state.")
-            # Fetch existing summary details
             sys.exit(0)
             
         logger.info(f"Resuming run from node: {state_snapshot.next}")
+        
+        # Print pipeline starting header
+        pipeline_header(run_id, query, ["Query Expansion","Ingest","Salience","Sensing","BERTopic","Groundedness","Clusters","KG","Eval","Export"])
         
         try:
             # Update status in Supabase
@@ -121,9 +146,30 @@ def main():
                 pass
             sys.exit(1)
     else:
+        # Determine query and tag
+        query = args.query
+        tag = args.tag
+        if not query or not tag:
+            query, tag = prompt_query()
+            
         # Generate new unique run ID
-        run_id = f"{args.tag}_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        run_id = f"{tag}_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
         logger.info(f"Initializing new pipeline execution. Generated run_id: '{run_id}'")
+        
+        # Incremental database clearing
+        wipe_run(run_id)
+        logger.info(f"DB wiped for run_id={run_id}")
+        
+        # Initialize output directory and subdirectories
+        OUTPUTS_DIR = "outputs"
+        run_output_dir = os.path.join(OUTPUTS_DIR, run_id)
+        os.makedirs(run_output_dir, exist_ok=True)
+        for subdir in ["corpus","coding","clustering","groundedness","knowledge_graph","evaluation","isr_appendix","logs"]:
+            os.makedirs(os.path.join(run_output_dir, subdir), exist_ok=True)
+        logger.info(f"Created directories under {run_output_dir}")
+        
+        # Print pipeline starting header
+        pipeline_header(run_id, query, ["Query Expansion","Ingest","Salience","Sensing","BERTopic","Groundedness","Clusters","KG","Eval","Export"])
         
         settings_snapshot = {
             "MAX_PAPERS": args.max_papers,
@@ -136,8 +182,8 @@ def main():
         try:
             supabase.table("runs").insert({
                 "id": run_id,
-                "query": args.query,
-                "query_tag": args.tag,
+                "query": query,
+                "query_tag": tag,
                 "paper_count": 0,
                 "chunk_count": 0,
                 "code_count": 0,
@@ -154,8 +200,8 @@ def main():
 
         # Initial graph inputs
         initial_state = {
-            "query": args.query,
-            "query_tag": args.tag,
+            "query": query,
+            "query_tag": tag,
             "papers": [],
             "paper_ids": [],
             "chunks_embedded": False,
@@ -175,7 +221,8 @@ def main():
             "current_stage": "start",
             "errors": [],
             "run_id": run_id,
-            "total_elapsed_seconds": 0.0
+            "total_elapsed_seconds": 0.0,
+            "skip_baselines": args.skip_baselines
         }
         
         config = {"configurable": {"thread_id": run_id}}
@@ -196,7 +243,7 @@ def main():
 
     elapsed_time = round(time.time() - start_time, 2)
     
-    # 3. Update status to complete and write summary fields
+    # Update status to complete and write summary fields
     try:
         supabase.table("runs").update({
             "paper_count": len(output_state.get("papers", [])),
@@ -211,7 +258,7 @@ def main():
     except Exception as e:
         logger.error(f"Failed to finalize runs table updates: {str(e)}")
 
-    # 4. Print CLI summary statistics
+    # Print CLI summary statistics
     print("\n" + "="*80)
     print("CGT MULTI-AGENT PIPELINE COMPLETED SUCCESSFULLY")
     print("="*80)
@@ -224,13 +271,6 @@ def main():
     print(f"KG Concept Edges Mapped:   {len(output_state.get('kg_edges', []))}")
     print(f"Total Execution Time:      {elapsed_time} seconds")
     print("="*80 + "\n")
-
-    # 5. Run baselines comparison if requested
-    if not args.skip_baselines:
-        logger.info("Executing evaluation baselines...")
-        run_baseline_tfidf(run_id)
-        run_baseline_embeddings(run_id)
-        run_baseline_single_agent(run_id, args.query)
 
 if __name__ == "__main__":
     main()

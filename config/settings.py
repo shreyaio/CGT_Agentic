@@ -69,3 +69,52 @@ HUMAN_QUEUE_PAUSE_THRESHOLD = 10  # Pause the pipeline if the queue length excee
 LOG_LEVEL = "INFO"
 EXPORT_DIR = "data/exports"
 FULLTEXT_DIR = "data/fulltext"
+
+# ─── V2: QUERY EXPANSION ─────────────────────────────────────────────
+QUERY_EXPANSION_ENABLED = True
+QUERY_EXPANSION_MAX_INCLUDE_TERMS = 8
+QUERY_EXPANSION_MAX_EXCLUDE_TERMS = 10
+
+# ─── V2: RELEVANCE PRE-FILTERING ─────────────────────────────────────
+RELEVANCE_FILTER_ENABLED = True
+RELEVANCE_THRESHOLD_SIGMA = 0.75  # papers below mean - sigma*std are flagged
+
+# ─── V2: SALIENCE PRE-FILTERING ──────────────────────────────────────
+SALIENCE_TOP_FRACTION = 0.35
+SALIENCE_TFIDF_WEIGHT = 0.5
+SALIENCE_KEYWORD_WEIGHT = 0.5
+METHODOLOGICAL_INDICATORS = [
+    "framework", "approach", "finding", "contribution", "model",
+    "theory", "evidence", "analysis", "procedure", "validation",
+    "method", "result", "implication", "construct", "mechanism",
+    "phenomenon", "category", "theme", "pattern", "concept",
+    "proposition", "hypothesis", "design", "observation", "insight"
+]
+
+# ─── V2: BERTOPIC + KEYBERT ──────────────────────────────────────────
+BERTOPIC_NR_TOPICS = "auto"
+BERTOPIC_TOP_N_WORDS = 10
+BERTOPIC_OUTLIER_MIN_PROBABILITY = 0.20
+KEYBERT_NGRAM_RANGE = (2, 4)
+KEYBERT_TOP_N = 5
+KEYBERT_NR_CANDIDATES = 20
+BERTOPIC_RANDOM_SEED = 42
+
+# ─── V2: GROUNDEDNESS (NLI-BASED) ────────────────────────────────────
+NLI_MODEL = "cross-encoder/nli-deberta-v3-base"
+NLI_MODEL_LOCAL_CACHE = True
+GROUNDEDNESS_ALPHA = 0.25   # semantic support weight
+GROUNDEDNESS_BETA = 0.55    # entailment weight
+GROUNDEDNESS_GAMMA = 0.20   # contradiction penalty weight
+GROUNDEDNESS_VERIFIED_PERCENTILE = 60
+GROUNDEDNESS_REJECTED_PERCENTILE = 30
+CONTRADICTION_RETRIEVAL_K = 5
+CONTRADICTION_SIM_LOWER = 0.30
+CONTRADICTION_SIM_UPPER = 0.50
+
+# ─── V2: OUTPUTS + FULLTEXT ──────────────────────────────────────────
+OUTPUTS_DIR = "outputs"
+FULLTEXT_SOURCES = ["doaj", "unpaywall", "oa_url"]
+
+# ─── V2: OBSERVABILITY ───────────────────────────────────────────────
+LIVE_PROGRESS = True  # set False to disable rich live display in CI/batch runs

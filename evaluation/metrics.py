@@ -134,3 +134,53 @@ def spot_check_sampler(codes: List[Dict], n: int = 30) -> List[Dict]:
     # Seed for consistent audit reproduction
     random.seed(42)
     return random.sample(codes, sample_size)
+
+def epistemic_calibration_score(codes: List[Dict], human_ratings: List[Dict]) -> float:
+    """
+    Proportion of verified codes where epistemic_status matches human annotation.
+    Returns NaN if human_ratings is empty (pre-rating).
+    """
+    if not human_ratings:
+        return float("nan")
+    
+    rating_map = {r["code_id"]: r.get("human_epistemic_status") for r in human_ratings}
+    
+    matches = 0
+    total = 0
+    
+    for c in codes:
+        cid = c.get("id")
+        if cid in rating_map:
+            human_status = rating_map[cid]
+            if human_status:
+                total += 1
+                if c.get("epistemic_status") == human_status:
+                    matches += 1
+                    
+    return float(matches / total) if total > 0 else float("nan")
+
+def contradiction_recall(codes: List[Dict], human_ratings: List[Dict]) -> float:
+    """
+    Of codes flagged contested/contradicted, proportion human annotator agrees
+    represent genuinely contested territory.
+    Returns NaN if human_ratings is empty.
+    """
+    if not human_ratings:
+        return float("nan")
+        
+    rating_map = {r["code_id"]: r.get("human_is_contested") for r in human_ratings}
+    
+    matches = 0
+    total = 0
+    
+    for c in codes:
+        if c.get("epistemic_status") in ["contested", "contradicted"]:
+            cid = c.get("id")
+            if cid in rating_map:
+                human_agree = rating_map[cid]
+                if human_agree is not None:
+                    total += 1
+                    if bool(human_agree) is True:
+                        matches += 1
+                        
+    return float(matches / total) if total > 0 else float("nan")

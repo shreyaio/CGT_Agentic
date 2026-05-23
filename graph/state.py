@@ -45,3 +45,24 @@ class PipelineState(TypedDict):
     errors: List[str]                 # Non-fatal errors logged here
     run_id: str                       # Unique ID for this pipeline run
     total_elapsed_seconds: float      # For timing statistics (added for Phase 8 compatibility)
+
+    # Stage 1 — Query Expansion
+    query_expansion: Optional[Dict]       # {include_terms, exclude_terms, adjacent_domains, constructed_query}
+    expanded_query: str                    # constructed OpenAlex query string
+    retrieval_topics: List[Dict]           # List of {topic, confidence} dicts for semantic retrieval
+
+    
+    # Stage 3 — Salience
+    salience_filtered_passage_ids: List[str]   # passage_ids that passed salience filter
+    
+    # Stage 4 — BERTopic
+    bertopic_clusters: List[Dict]          # raw BERTopic output before finalisation
+    
+    # Stage 5 — Groundedness V2
+    groundedness_scores: List[Dict]        # {code_id, G, S, E, C, epistemic_status}
+    tension_cluster_ids: List[str]         # cluster_ids flagged as tension clusters
+    
+    # V2 pipeline control
+    hi1_decisions: Dict                    # HI-1 human decisions
+    hi2_decisions: Dict                    # HI-2 human decisions
+    total_llm_calls: int                   # running count for ISR log

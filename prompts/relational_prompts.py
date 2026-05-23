@@ -39,6 +39,8 @@ Category/Cluster B:
 - Key Themes: {cluster_b_themes}
 - Representative Code: "{cluster_b_rep_code}"
 
+{tension_note}
+
 Analyze these two categories and output their relationship label, confidence, and direction.
 """
 

@@ -6,7 +6,8 @@ downloads open-access PDFs, and stores structured metadata in Supabase.
 
 import os
 import httpx
-from typing import List, Dict, Optional
+import numpy as np
+from typing import List, Dict, Optional, Tuple
 from tenacity import retry, stop_after_attempt, wait_exponential
 
 from config import settings
@@ -18,9 +19,7 @@ from human_loop.review_cli import show_corpus_summary
 logger = get_logger("ingest_agent")
 
 def reconstruct_abstract(inverted_index: dict) -> str:
-    """
-    Reconstructs an abstract string from an OpenAlex inverted index dict.
-    """
+    """Reconstructs an abstract string from an OpenAlex inverted index dict."""
     if not inverted_index:
         return ""
     try:
@@ -37,22 +36,15 @@ def reconstruct_abstract(inverted_index: dict) -> str:
 def fetch_openalex(query: str, max_results: int, query_tag: str) -> List[Dict]:
     """
     Fetches academic works matching the query from the OpenAlex API.
-    Filters: English works, published after 2017.
-    Prioritizes impact and applies normalized citation-recency composite score selection.
+    Filters: English works, published after 2011 (>= 2012).
     """
-    # For exact phrase matching as requested, wrap multi-word query in quotes if not present
-    search_query = query
-    if " " in query and not (query.startswith('"') and query.endswith('"')):
-        search_query = f'"{query}"'
-        
-    logger.info(f"Querying OpenAlex works for exact phrase match: '{search_query}'...")
+    logger.info(f"Querying OpenAlex works for topic: '{query}'...")
     
     url = "https://api.openalex.org/works"
     params = {
-        "search": search_query,
-        "filter": "publication_year:>2017,language:en",
-        "sort": "cited_by_count:desc",
-        "per-page": 40,
+        "search": query,
+        "filter": "publication_year:>2011,language:en",
+        "per-page": 50,
         "select": "id,doi,title,display_name,abstract_inverted_index,publication_year,cited_by_count,authorships,primary_location,open_access,concepts,keywords,referenced_works_count,language"
     }
 
@@ -69,20 +61,17 @@ def fetch_openalex(query: str, max_results: int, query_tag: str) -> List[Dict]:
     if not results:
         return []
 
-    # Map raw results to pipeline schema and reconstruct abstracts
     papers = []
     for work in results:
-        # Reconstruct abstract
         abstract = reconstruct_abstract(work.get("abstract_inverted_index"))
-        
-        # DOI handling
         doi = work.get("doi") or ""
         
-        # Open Access and DOAJ properties
         is_oa = False
         oa_block = work.get("open_access")
+        oa_url = None
         if oa_block and isinstance(oa_block, dict):
             is_oa = oa_block.get("is_oa", False)
+            oa_url = oa_block.get("oa_url")
             
         is_in_doaj = False
         primary_loc = work.get("primary_location")
@@ -93,7 +82,6 @@ def fetch_openalex(query: str, max_results: int, query_tag: str) -> List[Dict]:
                 is_in_doaj = source.get("is_in_doaj", False)
                 journal = source.get("display_name") or source.get("name") or "N/A"
 
-        # Authors array conversion
         authors = []
         authorships = work.get("authorships", [])
         for auth in authorships:
@@ -105,7 +93,6 @@ def fetch_openalex(query: str, max_results: int, query_tag: str) -> List[Dict]:
                 "institution": inst_name
             })
 
-        # Concepts array conversion
         concepts = []
         raw_concepts = work.get("concepts", [])
         for c in raw_concepts:
@@ -114,7 +101,6 @@ def fetch_openalex(query: str, max_results: int, query_tag: str) -> List[Dict]:
                 "score": c.get("score", 0.0)
             })
 
-        # Keywords array conversion
         keywords = []
         raw_keywords = work.get("keywords", [])
         for kw in raw_keywords:
@@ -135,103 +121,59 @@ def fetch_openalex(query: str, max_results: int, query_tag: str) -> List[Dict]:
             "journal": journal,
             "query_tag": query_tag,
             "fulltext_status": "abstract_only",
-            "local_pdf_path": None
+            "local_pdf_path": None,
+            "oa_url": oa_url
         })
-
-    # Apply selection scoring logic if the fetched pool exceeds max_results
-    if len(papers) > max_results:
-        logger.info(f"Filtering down from {len(papers)} works to {max_results} target works using citation-recency Rank Score...")
-        
-        max_citations = max(p["citation_count"] for p in papers) if papers else 0
-        min_year = min(p["year"] for p in papers) if papers else 2018
-        max_year = max(p["year"] for p in papers) if papers else 2026
-
-        # Calculate scores
-        for p in papers:
-            # 1. Normalized Citations (0.0 to 1.0)
-            cit_score = (p["citation_count"] / max_citations) if max_citations > 0 else 0.0
-            
-            # 2. Normalized Recency (0.0 to 1.0)
-            year_range = max_year - min_year
-            rec_score = ((p["year"] - min_year) / year_range) if year_range > 0 else 1.0
-            
-            # 3. Composite Score (Weights: Citation 0.6, Recency 0.4)
-            p["rank_score"] = (
-                settings.PAPER_SELECTION_CITATION_WEIGHT * cit_score +
-                settings.PAPER_SELECTION_RECENCY_WEIGHT * rec_score
-            )
-            
-        # Sort by rank score descending
-        papers.sort(key=lambda x: x["rank_score"], reverse=True)
-        
-        # Log cutoff score
-        cutoff_paper = papers[max_results - 1]
-        logger.info(f"Rank Score cutoff at index {max_results}: {cutoff_paper['rank_score']:.3f} (Citation: {cutoff_paper['citation_count']}, Year: {cutoff_paper['year']})")
-        
-        papers = papers[:max_results]
 
     return papers
 
-def fetch_doaj_fulltext(doi: str) -> Optional[str]:
+def score_relevance(papers: List[Dict], query: str, embedding_model) -> List[Dict]:
     """
-    Checks the DOAJ API for the given DOI to retrieve an open-access full-text PDF.
-    Downloads the PDF locally to data/fulltext/ and returns the local file path.
+    Embed each paper's title+abstract and the query.
+    Score cosine similarity. Flag papers below adaptive threshold.
+    Mutates papers in-place, adds 'specter2_relevance_score' and 'relevance_flagged'.
     """
-    if not doi:
-        return None
-
-    # Sanitise DOI to safe filename format (replace / and : with _)
-    sanitised_doi = doi.replace("/", "_").replace(":", "_").replace("https://doi.org/", "")
-    fulltext_dir = getattr(settings, 'FULLTEXT_DIR', 'data/fulltext')
-    os.makedirs(fulltext_dir, exist_ok=True)
-    pdf_path = os.path.join(fulltext_dir, f"{sanitised_doi}.pdf")
-
-    # Return local path if file already exists
-    if os.path.exists(pdf_path):
-        logger.info(f"Full-text PDF for DOI {doi} already exists locally.")
-        return pdf_path
-
-    # Standard query to DOAJ Search API
-    url = f"https://doaj.org/api/search/articles/doi:{doi}"
+    if not papers:
+        return []
+        
+    texts = [f"{p['title']} {p.get('abstract','')}" for p in papers]
+    texts.append(query)
+    
     try:
-        response = httpx.get(url, timeout=15)
-        if response.status_code != 200:
-            return None
-            
-        data = response.json()
-        results = data.get("results", [])
-        if not results:
-            return None
-
-        # Look for fulltext links in bibjson
-        for res in results:
-            bib = res.get("bibjson", {})
-            links = bib.get("link", [])
-            pdf_url = None
-            for link in links:
-                # Prioritize explicit type fulltext or links containing pdf/fulltext
-                if link.get("type") == "fulltext" or "pdf" in str(link.get("url", "")).lower():
-                    pdf_url = link.get("url")
-                    break
-
-            if pdf_url:
-                logger.info(f"Found DOAJ full-text PDF URL: {pdf_url}. Downloading...")
-                pdf_resp = httpx.get(pdf_url, timeout=30, follow_redirects=True)
-                if pdf_resp.status_code == 200:
-                    content_type = pdf_resp.headers.get("content-type", "").lower()
-                    
-                    # Store PDF if validated or extension matches
-                    if "pdf" in content_type or pdf_url.lower().endswith(".pdf"):
-                        with open(pdf_path, "wb") as f:
-                            f.write(pdf_resp.content)
-                        logger.info(f"Saved full-text PDF to: {pdf_path}")
-                        return pdf_path
-                    else:
-                        logger.warning(f"Download URL {pdf_url} returned invalid content-type: {content_type}")
+        embeddings = embedding_model.embed_texts(texts)
     except Exception as e:
-        logger.warning(f"Failed to fetch or download full-text from DOAJ: {str(e)}")
+        logger.warning(f"Could not compute embeddings for relevance scoring: {e}. Defaulting to 1.0.")
+        for paper in papers:
+            paper["specter2_relevance_score"] = 1.0
+            paper["relevance_flagged"] = False
+        return papers
 
-    return None
+    query_emb = np.array(embeddings[-1])
+    paper_embs = np.array(embeddings[:-1])
+    
+    q_norm = np.linalg.norm(query_emb)
+    p_norms = np.linalg.norm(paper_embs, axis=1)
+    
+    # Avoid divide-by-zero
+    p_norms[p_norms == 0] = 1e-9
+    if q_norm == 0:
+        q_norm = 1e-9
+        
+    dot_products = np.dot(paper_embs, query_emb)
+    scores = dot_products / (q_norm * p_norms)
+    
+    sigma = getattr(settings, "RELEVANCE_THRESHOLD_SIGMA", 1.0)
+    mean_val = scores.mean()
+    std_val = scores.std()
+    threshold = mean_val - sigma * std_val
+    
+    logger.info(f"Relevance scoring summary — Mean: {mean_val:.3f}, Std: {std_val:.3f}, Threshold: {threshold:.3f}")
+    
+    for i, paper in enumerate(papers):
+        paper["specter2_relevance_score"] = float(scores[i])
+        paper["relevance_flagged"] = bool(scores[i] < threshold)
+        
+    return papers
 
 def save_papers_to_db(papers: List[Dict], run_id: str) -> List[str]:
     """
@@ -262,13 +204,17 @@ def save_papers_to_db(papers: List[Dict], run_id: str) -> List[str]:
             "keywords": p["keywords"],
             "journal": p["journal"],
             "query_tag": p["query_tag"],
-            "run_id": run_id
+            "run_id": run_id,
+            # V2 columns
+            "specter2_relevance_score": p.get("specter2_relevance_score", 1.0),
+            "relevance_flagged": p.get("relevance_flagged", False),
+            "fulltext_source": p.get("fulltext_source", "abstract_only"),
+            "unpaywall_oa_url": p.get("oa_url"),
+            "fulltext_retrieval_attempted": True
         })
 
     try:
         response = supabase.table("papers").upsert(records, on_conflict="openalex_id").execute()
-        
-        # Map returned records back to maintain order
         id_map = {row["openalex_id"]: row["id"] for row in response.data}
         paper_ids = [id_map[p["openalex_id"]] for p in papers]
         logger.info(f"Successfully upserted and retrieved {len(paper_ids)} paper IDs.")
@@ -283,44 +229,132 @@ def ingest_agent(state: PipelineState) -> PipelineState:
     Fetches, filters, downloads, reviews, and stores research papers.
     """
     logger.info("========================================")
-    logger.info("STARTING INGEST AGENT MODULE (PHASE 1)")
+    logger.info("STARTING INGEST AGENT MODULE (PHASE 3)")
     logger.info("========================================")
     
     state["current_stage"] = "ingest"
+    run_id = state.get("run_id", "test_run")
     
-    # 1. Fetch papers from OpenAlex
     try:
-        max_results = getattr(settings, 'MAX_PAPERS_PER_QUERY', 40)
-        fetched_papers = fetch_openalex(state["query"], max_results, state["query_tag"])
+        # 1. Fetch papers from OpenAlex using semantic retrieval_topics
+        retrieval_topics = state.get("retrieval_topics")
+        if not retrieval_topics:
+            retrieval_topics = [{"topic": state.get("query"), "confidence": 1.0}]
+            
+        logger.info(f"Executing semantic retrieval over {len(retrieval_topics)} topics...")
         
-        if len(fetched_papers) < getattr(settings, 'MIN_PAPERS_TO_PROCEED', 10):
-            logger.error(f"Failed to fetch minimum count of papers required ({settings.MIN_PAPERS_TO_PROCEED}). Fetched: {len(fetched_papers)}")
-            state["errors"].append(f"Insufficient papers fetched: {len(fetched_papers)} found.")
+        all_fetched = []
+        for item in retrieval_topics:
+            topic = item["topic"]
+            confidence = item["confidence"]
+            # Fetch up to 50 papers per topic to get a rich semantic retrieval pool
+            logger.info(f"Searching topic: '{topic}' (confidence: {confidence:.2f})")
+            try:
+                papers_topic = fetch_openalex(topic, 50, state["query_tag"])
+                all_fetched.extend(papers_topic)
+            except Exception as e:
+                logger.warning(f"Failed to fetch papers for topic '{topic}': {e}")
+                
+        # Deduplicate papers by openalex_id
+        seen_ids = set()
+        deduplicated_papers = []
+        for p in all_fetched:
+            oid = p["openalex_id"]
+            if oid not in seen_ids:
+                seen_ids.add(oid)
+                deduplicated_papers.append(p)
+                
+        logger.info(f"Total retrieved and deduplicated papers: {len(deduplicated_papers)}")
+        
+        if len(deduplicated_papers) < getattr(settings, 'MIN_PAPERS_TO_PROCEED', 10):
+            logger.error(f"Failed to fetch minimum count of papers required ({settings.MIN_PAPERS_TO_PROCEED}). Fetched: {len(deduplicated_papers)}")
+            state["errors"].append(f"Insufficient papers fetched: {len(deduplicated_papers)} found.")
             return state
 
-        # 2. DOAJ Full-Text cross-referencing and download
-        for idx, paper in enumerate(fetched_papers, start=1):
-            logger.info(f"[{idx}/{len(fetched_papers)}] Cross-referencing DOAJ for DOI: '{paper['doi']}'...")
+        # 2. Semantic relevance pre-filtering (Relevance scoring using Title + Abstract)
+        from models.embeddings import EmbeddingModel
+        logger.info("Scoring relevance of fetched corpus against query...")
+        emb_model = EmbeddingModel()
+        deduplicated_papers = score_relevance(deduplicated_papers, state["query"], emb_model)
+
+        # Separate into semantically relevant vs flagged
+        relevant_papers = [p for p in deduplicated_papers if not p.get("relevance_flagged", False)]
+        logger.info(f"Semantically relevant papers: {len(relevant_papers)} out of {len(deduplicated_papers)}")
+        
+        # Fallback: if semantic filtering leaves too few papers, sort and keep at least MIN_PAPERS_TO_PROCEED
+        if len(relevant_papers) < getattr(settings, 'MIN_PAPERS_TO_PROCEED', 10):
+            logger.warning(f"Semantic filtering left only {len(relevant_papers)} papers, which is below MIN_PAPERS_TO_PROCEED ({settings.MIN_PAPERS_TO_PROCEED}). Sorting all papers by semantic score and keeping the top ones instead.")
+            deduplicated_papers.sort(key=lambda x: x.get("specter2_relevance_score", 0.0), reverse=True)
+            relevant_papers = deduplicated_papers[:max(len(deduplicated_papers), getattr(settings, 'MIN_PAPERS_TO_PROCEED', 10))]
+
+        # 3. Citation/Recency/Semantic local reranking
+        max_results = getattr(settings, 'MAX_PAPERS_PER_QUERY', 40)
+        logger.info(f"Reranking and selecting top {max_results} papers using local citation, recency, and semantic similarity score...")
+        
+        max_citations = max(p["citation_count"] for p in relevant_papers) if relevant_papers else 0
+        min_year = min(p["year"] for p in relevant_papers) if relevant_papers else 2012
+        max_year = max(p["year"] for p in relevant_papers) if relevant_papers else 2026
+
+        cit_weight = getattr(settings, "PAPER_SELECTION_CITATION_WEIGHT", 0.6)
+        rec_weight = getattr(settings, "PAPER_SELECTION_RECENCY_WEIGHT", 0.4)
+        sem_weight = getattr(settings, "PAPER_SELECTION_SEMANTIC_WEIGHT", 0.5)
+        total_weight = cit_weight + rec_weight + sem_weight
+
+        for p in relevant_papers:
+            cit_score = (p["citation_count"] / max_citations) if max_citations > 0 else 0.0
+            year_range = max_year - min_year
+            rec_score = ((p["year"] - min_year) / year_range) if year_range > 0 else 1.0
+            sem_score = p.get("specter2_relevance_score", 0.0)
             
-            pdf_path = fetch_doaj_fulltext(paper["doi"])
+            p["rank_score"] = (
+                cit_weight * cit_score +
+                rec_weight * rec_score +
+                sem_weight * sem_score
+            ) / total_weight
+            
+        relevant_papers.sort(key=lambda x: x["rank_score"], reverse=True)
+        selected_papers = relevant_papers[:max_results]
+        
+        logger.info(f"Retained top {len(selected_papers)} papers after quality reranking.")
+
+        # 4. Sequential Full-Text Retriever attempt (ONLY on the final selected papers!)
+        from utils.fulltext_retriever import attempt_fulltext
+        for idx, paper in enumerate(selected_papers, start=1):
+            logger.info(f"[{idx}/{len(selected_papers)}] Retrieving fulltext for DOI: '{paper['doi']}'...")
+            pdf_path, source = attempt_fulltext(paper, paper["doi"])
             if pdf_path:
                 paper["fulltext_status"] = "downloaded"
                 paper["local_pdf_path"] = pdf_path
+                paper["fulltext_source"] = source
             else:
                 paper["fulltext_status"] = "abstract_only"
                 paper["local_pdf_path"] = None
+                paper["fulltext_source"] = "abstract_only"
 
-        # 3. Human Adjudication Panel (HOTL Intervention Point 1)
-        # In automated pipelines, we can bypass this with auto_accept setting
+        # 5. Human Adjudication Panel (HOTL Intervention Point 1)
         auto_accept = os.getenv("CGT_AUTO_ACCEPT", "false").lower() == "true"
-        adjudicated_papers = show_corpus_summary(fetched_papers, auto_accept=auto_accept)
+        adjudicated_papers, action, new_query = show_corpus_summary(
+            selected_papers, run_id=run_id, query=state["query"], auto_accept=auto_accept
+        )
+
+        if action == "rerun":
+            state["hi1_decisions"] = {"action": "rerun", "new_query": new_query}
+            state["query"] = new_query
+            state["expanded_query"] = new_query
+            logger.info(f"Human requested re-run with query: '{new_query}'. Routing back to Stage 1.")
+            return state
+            
+        elif action == "quit":
+            state["errors"].append("User aborted run at Corpus Review Panel.")
+            logger.info("Human aborted pipeline execution.")
+            return state
 
         if not adjudicated_papers:
             state["errors"].append("Corpus rejected or empty after review.")
             return state
 
-        # 4. Save to Database
-        paper_ids = save_papers_to_db(adjudicated_papers, state["run_id"])
+        # 6. Save to Database
+        paper_ids = save_papers_to_db(adjudicated_papers, run_id)
 
         state["papers"] = adjudicated_papers
         state["paper_ids"] = paper_ids

@@ -32,7 +32,10 @@ def run_baseline_tfidf(run_id: str = "audit_run_phase2") -> dict:
         logger.warning(f"No chunks found for run_id: '{run_id}'. TF-IDF baseline aborted.")
         return {}
 
-    texts = [ch["text"] for ch in chunks if ch.get("text")]
+    # Filter chunks with both text and embedding
+    chunks = [ch for ch in chunks if ch.get("text") and ch.get("embedding")]
+    
+    texts = [ch["text"] for ch in chunks]
     if len(texts) < 2:
         logger.warning("Too few text chunks to execute TF-IDF baseline.")
         return {}

@@ -4,6 +4,7 @@ Reads papers (PDF full-text or reconstructed abstract), chunks text,
 generates SPECTER2 embeddings (with MiniLM fallback), and writes to Supabase.
 """
 
+import time
 from typing import List, Dict
 from config import settings
 from db.supabase_client import get_client
@@ -12,6 +13,7 @@ from graph.state import PipelineState
 from utils.pdf_parser import extract_text_from_pdf
 from utils.chunking import chunk_text
 from models.embeddings import EmbeddingModel
+from utils.observability import stage_complete
 
 logger = get_logger("sensing_agent")
 
@@ -22,7 +24,7 @@ def save_chunks_to_db(chunks: List[Dict], run_id: str):
     if not chunks:
         return
 
-    logger.info(f"Writing {len(chunks)} chunks to Supabase in batches of 50...")
+    logger.info(f"Writing {len(chunks)} enriched chunks to Supabase...")
     supabase = get_client()
 
     records = []
@@ -34,8 +36,8 @@ def save_chunks_to_db(chunks: List[Dict], run_id: str):
             "text": c["text"],
             "embedding": c["embedding"],
             "embedding_model": c["embedding_model"],
-            "page_number": c["page_number"],
-            "chunk_source": c["chunk_source"],
+            "page_number": c.get("page_number"),
+            "chunk_source": c.get("chunk_source", "abstract"),
             "run_id": run_id
         })
 
@@ -44,7 +46,6 @@ def save_chunks_to_db(chunks: List[Dict], run_id: str):
     for i in range(0, len(records), batch_size):
         batch = records[i:i + batch_size]
         try:
-            logger.info(f"Upserting chunk batch {i//batch_size + 1} ({len(batch)} records)...")
             supabase.table("chunks").upsert(batch, on_conflict="passage_id").execute()
         except Exception as e:
             logger.error(f"Failed to upsert chunk batch starting at index {i}: {str(e)}")
@@ -57,21 +58,19 @@ def sensing_agent(state: PipelineState) -> PipelineState:
     and updates the Supabase chunks table.
     """
     logger.info("========================================")
-    logger.info("STARTING SENSING AGENT MODULE (PHASE 2)")
+    logger.info("STARTING SENSING AGENT MODULE (PHASE 5)")
     logger.info("========================================")
 
     state["current_stage"] = "sensing"
     papers = state.get("papers", [])
     paper_ids = state.get("paper_ids", [])
     run_id = state.get("run_id", "test_run")
+    start_time = time.time()
 
     if not papers:
         logger.error("No papers found in state. Skipping sensing stage.")
         state["errors"].append("SensingAgent skipped: no papers in state.")
         return state
-
-    if len(papers) != len(paper_ids):
-        logger.warning(f"Mismatch between papers count ({len(papers)}) and paper IDs count ({len(paper_ids)}). Processing sequentially by index.")
 
     # Initialize EmbeddingModel
     try:
@@ -86,7 +85,6 @@ def sensing_agent(state: PipelineState) -> PipelineState:
 
     # 1. Process each paper (Extract & Chunk)
     for idx, paper in enumerate(papers):
-        # Map to Supabase UUID
         db_uuid = paper_ids[idx] if idx < len(paper_ids) else None
         if not db_uuid:
             logger.warning(f"No Supabase UUID found for paper at index {idx}. Skipping.")
@@ -99,26 +97,20 @@ def sensing_agent(state: PipelineState) -> PipelineState:
         source_text = ""
         chunk_source = "abstract"
 
-        # Determine source text (PDF if downloaded, else abstract)
         if ft_status == "downloaded" and pdf_path:
-            logger.info(f"[{idx+1}/{len(papers)}] Extracting full-text from PDF for: '{title}'...")
+            logger.info(f"Extracting text from PDF for: '{title}'...")
             source_text = extract_text_from_pdf(pdf_path)
             chunk_source = "fulltext"
-            
             if not source_text:
-                logger.warning(f"PDF extraction yielded empty text. Falling back to abstract.")
                 source_text = paper.get("abstract", "")
                 chunk_source = "abstract"
         else:
-            logger.info(f"[{idx+1}/{len(papers)}] Using abstract text for: '{title}'...")
             source_text = paper.get("abstract", "")
             chunk_source = "abstract"
 
         if not source_text or not source_text.strip():
-            logger.warning(f"No source text available for paper '{title}'. Skipping chunking.")
             continue
 
-        # Chunk the text
         paper_chunks = chunk_text(source_text, db_uuid, chunk_source)
         all_chunks.extend(paper_chunks)
 
@@ -128,24 +120,47 @@ def sensing_agent(state: PipelineState) -> PipelineState:
         state["chunk_count"] = 0
         return state
 
-    # 2. Batch embed all chunks using SPECTER2 (or MiniLM fallback)
-    logger.info(f"Embedding a total of {len(all_chunks)} chunks using SPECTER2 model...")
+    # 2. Filter using state["salience_filtered_passage_ids"] (V2 DELTA)
+    filtered_ids = set(state.get("salience_filtered_passage_ids", []))
+    chunks_to_embed = [c for c in all_chunks if c["passage_id"] in filtered_ids]
+    
+    logger.info(f"Salience filtering: Retaining {len(chunks_to_embed)} out of {len(all_chunks)} total chunks for embedding.")
+
+    if not chunks_to_embed:
+        logger.warning("No chunks matched the salience filter passage IDs list.")
+        state["chunks_embedded"] = True
+        state["chunk_count"] = 0
+        return state
+
+    # 3. Batch embed only chunks_to_embed
+    logger.info(f"Embedding a total of {len(chunks_to_embed)} chunks using SPECTER2 model...")
     try:
         emb_batch_size = getattr(settings, 'EMBEDDING_BATCH_SIZE', 16)
         
-        # We process in batches of EMBEDDING_BATCH_SIZE
         enriched_chunks = []
-        for i in range(0, len(all_chunks), emb_batch_size):
-            batch = all_chunks[i:i + emb_batch_size]
+        for i in range(0, len(chunks_to_embed), emb_batch_size):
+            batch = chunks_to_embed[i:i + emb_batch_size]
             enriched_batch = embedding_model.embed_batch(batch, batch_size=emb_batch_size)
             enriched_chunks.extend(enriched_batch)
             
-        # 3. Write chunks and embeddings to database in batches of 50
+        # 4. Write enriched chunks to database
         save_chunks_to_db(enriched_chunks, run_id)
         
         state["chunks_embedded"] = True
         state["chunk_count"] = len(enriched_chunks)
-        logger.info(f"Successfully processed and stored {len(enriched_chunks)} chunks.")
+        
+        # Calculate stats for stage_complete
+        fallback_count = sum(1 for c in enriched_chunks if c.get("embedding_model") == "fallback_minilm")
+        elapsed_s = time.time() - start_time
+        metrics = {
+            "total_chunks": len(all_chunks),
+            "embedded_chunks": len(enriched_chunks),
+            "fallback_count": fallback_count,
+            "elapsed_s": f"{elapsed_s:.2f}s"
+        }
+        stage_complete("Stage 3b — Chunk Embedding", metrics, run_id, elapsed_s)
+        
+        logger.info(f"Successfully embedded and saved {len(enriched_chunks)} chunks.")
 
     except Exception as e:
         error_msg = f"SensingAgent failed during embedding/writing stage: {str(e)}"

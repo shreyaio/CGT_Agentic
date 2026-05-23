@@ -33,6 +33,12 @@ def run_baseline_single_agent(run_id: str = "audit_run_phase2", query: str = "qu
         logger.warning(f"No chunks found for run_id: '{run_id}'. Single-Agent baseline aborted.")
         return {}
 
+    # Filter chunks with both text and embedding
+    chunks = [ch for ch in chunks if ch.get("text") and ch.get("embedding")]
+    if len(chunks) < 2:
+        logger.warning("Too few text chunks to execute Single-Agent baseline.")
+        return {}
+
     # Extract high-dim SPECTER2 embeddings
     embeddings_list = []
     for ch in chunks:
