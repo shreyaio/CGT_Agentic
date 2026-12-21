@@ -78,3 +78,31 @@ def stage_complete(stage_name: str, metrics: dict, run_id: str, elapsed_s: float
             f.write(json.dumps(log_entry) + "\n")
     except Exception as e:
         console.print(f"[bold yellow]Warning:[/bold yellow] Could not write stage complete metrics to {log_file}: {e}")
+
+def warn_low_clusters(n_clusters: int, run_id: str):
+    """Print a visible warning when cluster count is below MIN_CLUSTER_COUNT."""
+    from rich.panel import Panel
+    from rich.console import Console
+    Console().print(Panel(
+        f"[bold yellow]⚠ LOW CLUSTER WARNING[/bold yellow]\n"
+        f"BERTopic produced only {n_clusters} cluster(s) after salience relaxation.\n"
+        f"Analysis may lack structural depth. Consider expanding corpus or adjusting query.",
+        border_style="yellow"
+    ))
+    
+    # Write to pipeline log file
+    log_dir = os.path.join("outputs", run_id, "logs")
+    os.makedirs(log_dir, exist_ok=True)
+    log_file = os.path.join(log_dir, f"pipeline_{run_id}.log")
+    log_entry = {
+        "timestamp": datetime.now().isoformat(),
+        "stage": "Pipeline Warning",
+        "warning": "LOW CLUSTER WARNING",
+        "clusters_found": n_clusters,
+        "message": f"BERTopic produced only {n_clusters} cluster(s) after salience relaxation."
+    }
+    try:
+        with open(log_file, "a", encoding="utf-8") as f:
+            f.write(json.dumps(log_entry) + "\n")
+    except Exception:
+        pass

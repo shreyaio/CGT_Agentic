@@ -111,6 +111,9 @@ def sensing_agent(state: PipelineState) -> PipelineState:
         if not source_text or not source_text.strip():
             continue
 
+        # Clean null bytes to prevent database errors
+        source_text = source_text.replace("\x00", "").replace("\u0000", "")
+
         paper_chunks = chunk_text(source_text, db_uuid, chunk_source)
         all_chunks.extend(paper_chunks)
 

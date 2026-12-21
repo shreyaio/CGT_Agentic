@@ -107,6 +107,10 @@ def label_edge(cluster_a: Dict, cluster_b: Dict, query: str, is_tension_edge: bo
         tension_note = "NOTE: Both clusters contain contested or contradicted codes. The edge between them may represent a methodological tension or unresolved debate."
         
     try:
+        from config.settings import KG_RELATION_TYPES
+        relation_types_str = "\n".join(f"- {r}" for r in KG_RELATION_TYPES)
+        system_prompt = RELATIONAL_SYSTEM_PROMPT.format(relation_types=relation_types_str)
+        
         llm = GroqLLM()
         user_prompt = RELATIONAL_USER_PROMPT.format(
             query=query,
@@ -119,15 +123,26 @@ def label_edge(cluster_a: Dict, cluster_b: Dict, query: str, is_tension_edge: bo
             tension_note=tension_note
         )
         
-        response_text = llm.call_with_retry(prompt=user_prompt, system_prompt=RELATIONAL_SYSTEM_PROMPT)
+        response_text = llm.call_with_retry(prompt=user_prompt, system_prompt=system_prompt)
         parsed = parse_relational_response(response_text)
         if parsed:
-            return parsed
+            relationship = parsed.get("relationship", "EXTENDS")
+            if relationship not in KG_RELATION_TYPES:
+                logger.warning(f"LLM returned out-of-taxonomy relationship '{relationship}' — defaulting to EXTENDS")
+                relationship = "EXTENDS"
+                
+            return {
+                "relation": relationship,
+                "confidence": float(parsed.get("strength", 0.5)),
+                "direction": parsed.get("direction", "A_to_B"),
+                "relation_note": parsed.get("relation_note", ""),
+                "tension_note": parsed.get("tension_note", "")
+            }
     except Exception as e:
         logger.error(f"Error during edge labelling LLM invocation: {str(e)}")
         
     return {
-        "relation": "is_parallel_to",
+        "relation": "EXTENDS",
         "confidence": 0.5,
         "direction": "bidirectional"
     }

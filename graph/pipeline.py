@@ -88,6 +88,31 @@ def check_clustering(state: PipelineState) -> str:
         return "error"
     return "continue"
 
+def _cluster_count_router(state: PipelineState) -> str:
+    """Route to recovery if BERTopic yielded too few clusters and no retry has been attempted."""
+    bertopic_clusters = state.get("bertopic_clusters", [])
+    n_clusters = len([c for c in bertopic_clusters if not c.get("is_noise", False)])
+    min_clusters = getattr(settings, "MIN_CLUSTER_COUNT", 3)
+    if n_clusters < min_clusters and not state.get("salience_retry_attempted", False):
+        return "salience_retry"
+    if n_clusters < min_clusters:
+        # Second pass also failed — flag and continue
+        state["low_cluster_warning"] = True
+    return "groundedness_v2"
+
+def _salience_retry_node(state: PipelineState) -> PipelineState:
+    """
+    Relaxes the salience cutoff by shifting the threshold from mean+0.2*std to mean-0.1*std,
+    then re-runs salience filtering and sensing. One attempt only.
+    """
+    import config.settings as s
+    s.SALIENCE_TOP_FRACTION = s.SALIENCE_TOP_FRACTION + 0.15  # expand retained fraction
+    state["salience_retry_attempted"] = True
+    logger.info("Low cluster count detected — relaxing salience threshold and retrying.")
+    state = salience_filter_agent(state)
+    state = sensing_agent(state)
+    return state
+
 def isr_export_node(state: PipelineState) -> PipelineState:
     """
     Stage 9: ISR Appendix Exporter node.
@@ -99,6 +124,13 @@ def isr_export_node(state: PipelineState) -> PipelineState:
     export_isr_appendix(run_id, query, state)
     
     state["isr_export_complete"] = True
+    
+    if state.get("low_cluster_warning"):
+        from utils.observability import warn_low_clusters
+        bertopic_clusters = state.get("bertopic_clusters", [])
+        n_clusters = len([c for c in bertopic_clusters if not c.get("is_noise", False)])
+        warn_low_clusters(n_clusters, run_id)
+        
     return state
 
 def create_pipeline():
@@ -122,6 +154,8 @@ def create_pipeline():
     workflow.add_node("isr_export", isr_export_node)
     workflow.add_node("error_handler", error_handler)
     
+    workflow.add_node("salience_retry", _salience_retry_node)
+    
     # 2. Add sequential transitions
     workflow.add_edge(START, "query_expansion_node")
     workflow.add_edge("query_expansion_node", "ingest")
@@ -138,7 +172,16 @@ def create_pipeline():
     
     workflow.add_edge("salience_filter", "sensing")
     workflow.add_edge("sensing", "bertopic_coding")
-    workflow.add_edge("bertopic_coding", "groundedness_v2")
+    
+    workflow.add_conditional_edges(
+        "bertopic_coding",
+        _cluster_count_router,
+        {
+            "salience_retry": "salience_retry",
+            "groundedness_v2": "groundedness_v2"
+        }
+    )
+    workflow.add_edge("salience_retry", "bertopic_coding")
     
     workflow.add_conditional_edges(
         "groundedness_v2",

@@ -69,6 +69,9 @@ def extract_text_from_pdf(pdf_path: str) -> str:
             text_lines = text_lines[:ref_index]
             full_text = "\n".join(text_lines)
 
+        # Remove null characters to prevent DB serialization errors
+        full_text = full_text.replace("\x00", "").replace("\u0000", "")
+
         logger.info(f"Successfully extracted {len(full_text)} characters from {pdf_path}.")
         return full_text.strip()
 

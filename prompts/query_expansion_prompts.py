@@ -17,10 +17,19 @@ QUERY_EXPANSION_SYSTEM = (
 QUERY_EXPANSION_USER = (
     "Raw Research Query: {query}\n\n"
 
-    "You are generating semantic retrieval topics for academic literature discovery.\n"
+    "You are generating HIGH-PRECISION semantic retrieval topics for academic literature discovery.\n"
     "The retrieval topics MUST remain extremely close to the original research query.\n"
-    "Do NOT generalize excessively.\n"
+    "Your task is to stay inside the CORE METHODOLOGICAL and THEORETICAL space of the query.\n\n"
     "Preserve the original conceptual meaning and terminology as much as possible.\n\n"
+
+    "IMPORTANT:\n"
+    "- Identify the core methodological, theoretical, computational, and analytical components present in the query.\n"
+    "- Decompose the query into its underlying methods, tools, frameworks, analytical procedures, and theoretical processes.\n"
+    "- Return retrieval terms based on these methodological/tool-level components.\n"
+    "- Prefer methods, algorithms, coding procedures, analytical techniques, and computational frameworks.\n"
+    "- Avoid application domains unless explicitly mentioned in the query.\n"
+    "- Avoid semantic drift aggressively.\n"
+    "- Avoid broad AI/ML/NLP expansion unless tightly connected to the query.\n\n"
 
     "Return a valid JSON object with the following keys:\n\n"
 

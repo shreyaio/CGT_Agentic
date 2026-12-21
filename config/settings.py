@@ -77,7 +77,7 @@ QUERY_EXPANSION_MAX_EXCLUDE_TERMS = 10
 
 # ─── V2: RELEVANCE PRE-FILTERING ─────────────────────────────────────
 RELEVANCE_FILTER_ENABLED = True
-RELEVANCE_THRESHOLD_SIGMA = 0.75  # papers below mean - sigma*std are flagged
+RELEVANCE_FILTER_PERCENTILE = 20  # papers below the 20th percentile of corpus relevance scores are flagged
 
 # ─── V2: SALIENCE PRE-FILTERING ──────────────────────────────────────
 SALIENCE_TOP_FRACTION = 0.35
@@ -99,18 +99,36 @@ KEYBERT_NGRAM_RANGE = (2, 4)
 KEYBERT_TOP_N = 5
 KEYBERT_NR_CANDIDATES = 20
 BERTOPIC_RANDOM_SEED = 42
+KEYBERT_HIGH_COHERENCE_THRESHOLD = 0.60  # above this, use MMR (representative); below, use MaxSum (diverse)
+MIN_CLUSTER_COUNT = 3        # below this, attempt salience threshold relaxation
 
 # ─── V2: GROUNDEDNESS (NLI-BASED) ────────────────────────────────────
 NLI_MODEL = "cross-encoder/nli-deberta-v3-base"
 NLI_MODEL_LOCAL_CACHE = True
-GROUNDEDNESS_ALPHA = 0.25   # semantic support weight
-GROUNDEDNESS_BETA = 0.55    # entailment weight
-GROUNDEDNESS_GAMMA = 0.20   # contradiction penalty weight
+GROUNDEDNESS_ALPHA = 0.30   # joint support-entailment weight (S × E product)
+GROUNDEDNESS_BETA  = 0.45   # direct entailment weight
+GROUNDEDNESS_GAMMA = 0.25   # contradiction penalty weight
 GROUNDEDNESS_VERIFIED_PERCENTILE = 60
 GROUNDEDNESS_REJECTED_PERCENTILE = 30
 CONTRADICTION_RETRIEVAL_K = 5
 CONTRADICTION_SIM_LOWER = 0.30
 CONTRADICTION_SIM_UPPER = 0.50
+CONTRADICTION_NEUTRAL_GATE = 0.50  # passages where neutral probability >= this are excluded from contradiction scoring
+
+# Groundedness weight validation — catches misconfiguration before a run starts
+assert GROUNDEDNESS_ALPHA + GROUNDEDNESS_BETA <= 1.0, \
+    "GROUNDEDNESS_ALPHA + GROUNDEDNESS_BETA must be ≤ 1.0 to keep G in a bounded range"
+assert GROUNDEDNESS_GAMMA <= GROUNDEDNESS_BETA, \
+    "GROUNDEDNESS_GAMMA should not exceed GROUNDEDNESS_BETA — contradiction penalty should not outweigh direct evidence"
+
+# ─── V2: KNOWLEDGE GRAPH ─────────────────────────────────────────────
+KG_RELATION_TYPES = [
+    "SUPPORTS",           # cluster A provides evidence supporting cluster B's claims
+    "CHALLENGES",         # cluster A questions or contradicts cluster B's assumptions
+    "EXTENDS",            # cluster A builds incrementally on cluster B's framework
+    "INSTANTIATES",       # cluster A is a specific case or application of cluster B
+    "ENABLES",            # cluster A is a prerequisite or methodological foundation for cluster B
+]
 
 # ─── V2: OUTPUTS + FULLTEXT ──────────────────────────────────────────
 OUTPUTS_DIR = "outputs"

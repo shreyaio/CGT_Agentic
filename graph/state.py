@@ -66,3 +66,7 @@ class PipelineState(TypedDict):
     hi1_decisions: Dict                    # HI-1 human decisions
     hi2_decisions: Dict                    # HI-2 human decisions
     total_llm_calls: int                   # running count for ISR log
+    
+    # Low cluster recovery edge controls
+    low_cluster_warning: bool
+    salience_retry_attempted: bool

@@ -101,6 +101,9 @@ def salience_filter_agent(state: PipelineState) -> PipelineState:
     
     # Step 1: Chunk papers and save raw chunks to Supabase
     all_chunks: List[Dict] = []
+    valid_papers = []
+    valid_paper_ids = []
+    
     for idx, paper in enumerate(papers):
         db_uuid = paper_ids[idx] if idx < len(paper_ids) else None
         if not db_uuid:
@@ -109,6 +112,7 @@ def salience_filter_agent(state: PipelineState) -> PipelineState:
         title = paper.get("title", "Untitled")
         ft_status = paper.get("fulltext_status", "abstract_only")
         pdf_path = paper.get("local_pdf_path")
+        doi = paper.get("doi") or "N/A"
         
         source_text = ""
         chunk_source = "abstract"
@@ -126,16 +130,36 @@ def salience_filter_agent(state: PipelineState) -> PipelineState:
         if not source_text or not source_text.strip():
             continue
             
-        paper_chunks = chunk_text(source_text, db_uuid, chunk_source)
-        all_chunks.extend(paper_chunks)
+        # Clean null bytes to prevent database errors
+        source_text = source_text.replace("\x00", "").replace("\u0000", "")
         
+        paper_chunks = chunk_text(source_text, db_uuid, chunk_source)
+        if not paper_chunks:
+            continue
+            
+        # Try to save this paper's chunks to Supabase
+        try:
+            save_chunks_without_embeddings_to_db(paper_chunks, run_id)
+            # Success: Keep this paper, its ID, and its chunks
+            all_chunks.extend(paper_chunks)
+            valid_papers.append(paper)
+            valid_paper_ids.append(db_uuid)
+        except Exception as e:
+            # Exclude paper, show DOI in console and continue
+            error_msg = f"[ERROR] Failed to insert chunks for paper DOI: '{doi}' (Title: '{title}'). Error: {e}"
+            print(error_msg, file=sys.stderr)
+            logger.error(error_msg)
+            state["errors"].append(f"Excluded paper DOI {doi} due to chunk insertion failure: {e}")
+            continue
+            
+    # Update state with only the valid papers
+    state["papers"] = valid_papers
+    state["paper_ids"] = valid_paper_ids
+    
     if not all_chunks:
         logger.warning("No chunks generated across papers. Bypassing salience pre-filtering.")
         state["salience_filtered_passage_ids"] = []
         return state
-        
-    # Write chunks to Supabase so that database queries can resolve them
-    save_chunks_without_embeddings_to_db(all_chunks, run_id)
     
     # Step 2: Fit TF-IDF on chunk texts
     chunk_texts = [c["text"] for c in all_chunks]

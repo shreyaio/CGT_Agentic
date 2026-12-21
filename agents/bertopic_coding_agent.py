@@ -268,6 +268,8 @@ def bertopic_coding_agent(state: PipelineState) -> PipelineState:
     kb_ngram = getattr(settings, 'KEYBERT_NGRAM_RANGE', (2, 4))
     kb_candidates = getattr(settings, 'KEYBERT_NR_CANDIDATES', 20)
     
+    cluster_observability_details = {}
+    
     for t in unique_topics:
         if t == "-1":
             continue
@@ -276,22 +278,52 @@ def bertopic_coding_agent(state: PipelineState) -> PipelineState:
         member_texts = [texts[idx] for idx in member_indices]
         combined_text = " ".join(member_texts)
         
+        coherence = 1.0
+        keybert_mode = "None"
+        
         if kw_model:
             try:
-                kws = kw_model.extract_keywords(
-                    combined_text,
-                    keyphrase_ngram_range=kb_ngram,
-                    stop_words='english',
-                    use_maxsum=True,
-                    nr_candidates=kb_candidates,
-                    top_n=kb_top_n
-                )
+                cluster_embeddings = embeddings[member_indices]
+                if len(cluster_embeddings) > 1:
+                    pairwise_sims = cosine_similarity(cluster_embeddings)
+                    np.fill_diagonal(pairwise_sims, 0)
+                    coherence = float(pairwise_sims.mean())
+                else:
+                    coherence = 1.0
+                
+                coherence_threshold = getattr(settings, "KEYBERT_HIGH_COHERENCE_THRESHOLD", 0.60)
+                
+                if coherence >= coherence_threshold:
+                    keybert_mode = "MMR"
+                    kws = kw_model.extract_keywords(
+                        combined_text,
+                        keyphrase_ngram_range=kb_ngram,
+                        stop_words='english',
+                        use_mmr=True, diversity=0.3,
+                        nr_candidates=kb_candidates,
+                        top_n=kb_top_n
+                    )
+                else:
+                    keybert_mode = "MaxSum"
+                    kws = kw_model.extract_keywords(
+                        combined_text,
+                        keyphrase_ngram_range=kb_ngram,
+                        stop_words='english',
+                        use_maxsum=True,
+                        nr_candidates=kb_candidates,
+                        top_n=kb_top_n
+                    )
                 topic_keyphrases[t] = [k[0] for k in kws]
             except Exception as e:
                 logger.warning(f"KeyBERT extraction failed for topic {t}: {e}")
                 topic_keyphrases[t] = ["grounded concept"]
         else:
             topic_keyphrases[t] = ["grounded concept"]
+            
+        cluster_observability_details[str(t)] = {
+            "coherence": round(coherence, 4),
+            "keybert_mode": keybert_mode
+        }
             
     # Initialize GroqLLM for cluster labeling
     try:
@@ -518,6 +550,7 @@ def bertopic_coding_agent(state: PipelineState) -> PipelineState:
         "noise_chunks": noise_count,
         "noise_rate": f"{noise_rate * 100:.1f}%",
         "LLM_calls_used": llm_calls_made,
+        "cluster_keybert_modes": str(cluster_observability_details),
         "elapsed_s": f"{elapsed_s:.2f}s"
     }
     

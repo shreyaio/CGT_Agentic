@@ -63,7 +63,8 @@ def fetch_openalex(query: str, max_results: int, query_tag: str) -> List[Dict]:
 
     papers = []
     for work in results:
-        abstract = reconstruct_abstract(work.get("abstract_inverted_index"))
+        abstract = reconstruct_abstract(work.get("abstract_inverted_index")).replace("\x00", "").replace("\u0000", "")
+        title = (work.get("title") or work.get("display_name") or "Untitled").replace("\x00", "").replace("\u0000", "")
         doi = work.get("doi") or ""
         
         is_oa = False
@@ -81,7 +82,7 @@ def fetch_openalex(query: str, max_results: int, query_tag: str) -> List[Dict]:
             if source and isinstance(source, dict):
                 is_in_doaj = source.get("is_in_doaj", False)
                 journal = source.get("display_name") or source.get("name") or "N/A"
-
+ 
         authors = []
         authorships = work.get("authorships", [])
         for auth in authorships:
@@ -92,7 +93,7 @@ def fetch_openalex(query: str, max_results: int, query_tag: str) -> List[Dict]:
                 "name": author_info.get("display_name", "Unknown"),
                 "institution": inst_name
             })
-
+ 
         concepts = []
         raw_concepts = work.get("concepts", [])
         for c in raw_concepts:
@@ -100,7 +101,7 @@ def fetch_openalex(query: str, max_results: int, query_tag: str) -> List[Dict]:
                 "label": c.get("display_name", "Unknown"),
                 "score": c.get("score", 0.0)
             })
-
+ 
         keywords = []
         raw_keywords = work.get("keywords", [])
         for kw in raw_keywords:
@@ -108,7 +109,7 @@ def fetch_openalex(query: str, max_results: int, query_tag: str) -> List[Dict]:
             
         papers.append({
             "openalex_id": work.get("id"),
-            "title": work.get("title") or work.get("display_name") or "Untitled",
+            "title": title,
             "abstract": abstract,
             "year": work.get("publication_year"),
             "citation_count": work.get("cited_by_count", 0),
@@ -162,12 +163,10 @@ def score_relevance(papers: List[Dict], query: str, embedding_model) -> List[Dic
     dot_products = np.dot(paper_embs, query_emb)
     scores = dot_products / (q_norm * p_norms)
     
-    sigma = getattr(settings, "RELEVANCE_THRESHOLD_SIGMA", 1.0)
-    mean_val = scores.mean()
-    std_val = scores.std()
-    threshold = mean_val - sigma * std_val
+    percentile = getattr(settings, "RELEVANCE_FILTER_PERCENTILE", 20)
+    threshold = np.percentile(scores, percentile)
     
-    logger.info(f"Relevance scoring summary — Mean: {mean_val:.3f}, Std: {std_val:.3f}, Threshold: {threshold:.3f}")
+    logger.info(f"Relevance scoring summary — Percentile Cutoff: {percentile}%, Computed Threshold: {threshold:.3f}")
     
     for i, paper in enumerate(papers):
         paper["specter2_relevance_score"] = float(scores[i])
@@ -234,6 +233,8 @@ def ingest_agent(state: PipelineState) -> PipelineState:
     
     state["current_stage"] = "ingest"
     run_id = state.get("run_id", "test_run")
+    import time
+    start_time = time.time()
     
     try:
         # 1. Fetch papers from OpenAlex using semantic retrieval_topics
@@ -295,9 +296,9 @@ def ingest_agent(state: PipelineState) -> PipelineState:
         min_year = min(p["year"] for p in relevant_papers) if relevant_papers else 2012
         max_year = max(p["year"] for p in relevant_papers) if relevant_papers else 2026
 
-        cit_weight = getattr(settings, "PAPER_SELECTION_CITATION_WEIGHT", 0.6)
-        rec_weight = getattr(settings, "PAPER_SELECTION_RECENCY_WEIGHT", 0.4)
-        sem_weight = getattr(settings, "PAPER_SELECTION_SEMANTIC_WEIGHT", 0.5)
+        cit_weight = getattr(settings, "PAPER_SELECTION_CITATION_WEIGHT", 0.00)
+        rec_weight = getattr(settings, "PAPER_SELECTION_RECENCY_WEIGHT", 0.25)
+        sem_weight = getattr(settings, "PAPER_SELECTION_SEMANTIC_WEIGHT", 0.75)
         total_weight = cit_weight + rec_weight + sem_weight
 
         for p in relevant_papers:
@@ -358,6 +359,20 @@ def ingest_agent(state: PipelineState) -> PipelineState:
 
         state["papers"] = adjudicated_papers
         state["paper_ids"] = paper_ids
+        
+        # Observability output
+        from utils.observability import stage_complete
+        elapsed_s = time.time() - start_time
+        scores = [p.get("specter2_relevance_score", 1.0) for p in adjudicated_papers]
+        percentile = getattr(settings, "RELEVANCE_FILTER_PERCENTILE", 20)
+        computed_threshold = np.percentile(scores, percentile) if scores else 0.0
+        
+        metrics = {
+            "papers_fetched": len(adjudicated_papers),
+            "relevance_percentile_cutoff": f"{computed_threshold:.4f} (at {percentile}th percentile)",
+            "flagged_count": sum(1 for p in adjudicated_papers if p.get("relevance_flagged", False))
+        }
+        stage_complete("Stage 2 — Corpus Ingestion", metrics, run_id, elapsed_s)
         
     except Exception as e:
         error_msg = f"IngestAgent process encountered fatal exception: {str(e)}"

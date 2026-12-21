@@ -166,11 +166,14 @@ def groundedness_agent_v2(state: PipelineState) -> PipelineState:
         sims_c, idxs_c = search_in_sim_range(index, code_embedding, sim_lower, sim_upper, k=k_contra)
         c_scores = []
         c_texts = []
+        neutral_gate = getattr(settings, "CONTRADICTION_NEUTRAL_GATE", 0.50)
         for idx_c in idxs_c:
             candidate_text = aligned_chunks[idx_c]["text"]
             res = score_entailment(premise=candidate_text, hypothesis=code_text)
-            c_scores.append(res["contradiction"])
-            c_texts.append(candidate_text)
+            # Only count this passage if the model is engaged — i.e., not predominantly neutral
+            if res["neutral"] < neutral_gate:
+                c_scores.append(res["contradiction"])
+                c_texts.append(candidate_text)
             
         if c_scores:
             max_idx = int(np.argmax(c_scores))
@@ -181,7 +184,7 @@ def groundedness_agent_v2(state: PipelineState) -> PipelineState:
             contesting_passage = "No conflicting passages detected in retrieval range."
         
         # Composite Groundedness (G)
-        G = alpha * S + beta * E - gamma * C
+        G = alpha * (S * E) + beta * E - gamma * C
         
         # Epistemic status
         epistemic = assign_epistemic_status(S, E, C)
