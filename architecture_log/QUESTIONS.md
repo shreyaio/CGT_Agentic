@@ -79,6 +79,14 @@ A requirement can be agreed while **how** we build it is still open. That is why
 | Q-067 | Question | Format of the project export | S18 | New | - |
 | Q-068 | Requirement | Contents of the project export | S18 (also S17, S26) | New | DEC-026 |
 | Q-069 | Requirement | Model information at the start | S18 (also S10) | New | DEC-026 |
+| Q-070 | Question | Is the current framework good enough? | S00 (also S05) | Answered | - |
+| Q-071 | Question | Better frameworks, and how they differ | S00 (also S05) | Discussing | DEC-028 |
+| Q-072 | Question | New repository or this one | S00 (also S24) | Answered | DEC-027 |
+| Q-073 | Requirement | Go through all the plans | S00 | Answered | - |
+| Q-074 | Requirement | Research on retrieval architecture | S00 (also S05, S22) | Discussing | DEC-028 |
+| Q-075 | Requirement | What we can reuse | S00 (also S24) | Discussing | - |
+| Q-076 | Question | How to proceed | S00 (also S24) | Answered | - |
+| Q-077 | Requirement | Update the files for the move | S00 | Answered | DEC-027 |
 
 ---
 
@@ -475,7 +483,7 @@ A requirement can be agreed while **how** we build it is still open. That is why
 - **In your words:** "are we having different architecture lanes for mind maps and the detail section, or are we going to have a base architecture and then two arms"
 - **What I understood:** Whether maps and details are two separate systems, or two arms of one shared base.
 - **Status:** New
-- **Answer:** not yet
+- **Answer:** not yet. First evidence is in [S00](sections/S00-foundation.md): graph search and normal search are good at different things. To be tested in R7.
 - **Decision:** -
 
 #### Q-042: RAG for mind maps
@@ -531,7 +539,7 @@ A requirement can be agreed while **how** we build it is still open. That is why
 - **In your words:** "I think Pydantic AI is good"
 - **What I understood:** You prefer Pydantic AI over LangGraph, because it is better at checking that answers fit a fixed structure (schema validation).
 - **Status:** New
-- **Answer:** not yet
+- **Answer:** not yet. A first comparison is in [S00](sections/S00-foundation.md), part 3. To be tested in R8.
 - **Decision:** -
 
 ---
@@ -746,6 +754,84 @@ A requirement can be agreed while **how** we build it is still open. That is why
 
 ---
 
+## Batch 4: the foundation (2026-12-22)
+
+You asked for these in their own section, because everything else is built on them. That section is **S00**. Unlike the earlier batches, you wanted answers to these right away.
+
+#### Q-070: Is the current framework good enough?
+- **Type:** Question
+- **Section:** S00 (also S05)
+- **In your words:** "if the current framework actually good for, you know, going forward"
+- **What I understood:** Whether the old project's framework can carry Evidence Atlas.
+- **Status:** Answered
+- **Answer:** No. Its ideas are good, but it was built to group passages, not to find evidence for a question. The four biggest gaps are in [S00](sections/S00-foundation.md), part 1.
+- **Decision:** -
+
+#### Q-071: Better frameworks, and how they differ
+- **Type:** Question
+- **Section:** S00 (also S05)
+- **In your words:** "do we need to research some more better frameworks for retrieval quality, and how does it differ from our framework"
+- **What I understood:** Which better approaches exist for finding evidence, and how they compare with ours.
+- **Status:** Discussing
+- **Answer:** Yes, better approaches exist. A step-by-step comparison is in [S00](sections/S00-foundation.md), part 2. It is a first look. The final choice comes from our own tests.
+- **Decision:** DEC-028
+
+#### Q-072: New repository or this one
+- **Type:** Question
+- **Section:** S00 (also S24)
+- **In your words:** "is it a good idea that I should continue working in this repository, or should I create a new repository with an entirely new project so that it is better that it does not mix"
+- **What I understood:** Whether to build Evidence Atlas here or start clean.
+- **Status:** Answered
+- **Answer:** Start a new one, and keep this one as an archive. Reasons are in [S00](sections/S00-foundation.md), part 4.
+- **Decision:** DEC-027
+
+#### Q-073: Go through all the plans
+- **Type:** Requirement
+- **Section:** S00
+- **In your words:** "you need to go through this everything, and you need to see the up to date architecture actually of the system"
+- **What I understood:** Read every architecture and implementation plan before judging the framework.
+- **Status:** Answered
+- **Answer:** Done. I read all five plans, `UNDERSTANDING.md` and `PRODUCT_DIRECTION_V2.md`. Four of the plans had been deleted, so I read them from the Git history.
+- **Decision:** -
+
+#### Q-074: Research on retrieval architecture
+- **Type:** Requirement
+- **Section:** S00 (also S05, S22)
+- **In your words:** "I think we need to do research on architecture behind retrieval quality"
+- **What I understood:** Do proper research on how good retrieval systems are built before we fix our design.
+- **Status:** Discussing
+- **Answer:** Agreed. The plan has eight steps, and building the test comes first. See [S00](sections/S00-foundation.md), part 3.
+- **Decision:** DEC-028
+
+#### Q-075: What we can reuse
+- **Type:** Requirement
+- **Section:** S00 (also S24)
+- **In your words:** "which of the framework ideas or sections that we can use in our uh, new project, and you can update that in understanding.md directly"
+- **What I understood:** List the tools and ideas worth carrying over, directly in `UNDERSTANDING.md`.
+- **Status:** Discussing
+- **Answer:** Written as Part A of [UNDERSTANDING.md](../UNDERSTANDING.md): 17 ideas to keep, a list of tools to use, test or drop, and what to leave behind. It needs your approval (OPEN-05).
+- **Decision:** -
+
+#### Q-076: How to proceed
+- **Type:** Question
+- **Section:** S00 (also S24)
+- **In your words:** "how do you think I should proceed here?"
+- **What I understood:** What the next steps are, and in which order.
+- **Status:** Answered
+- **Answer:** Five steps, in [S00](sections/S00-foundation.md), part 5.
+- **Decision:** -
+
+#### Q-077: Update the files for the move
+- **Type:** Requirement
+- **Section:** S00
+- **In your words:** "I want you to update all that we have decided now in the required files, and then I will create a new repo"
+- **What I understood:** Bring every file up to date, so they can be copied into the new repository.
+- **Status:** Answered
+- **Answer:** Done. The list of files is in the [log README](README.md#moving-to-the-new-repository).
+- **Decision:** DEC-027
+
+---
+
 ## My questions for you
 
 Logged only. No need to answer now. The ones marked "Yes" shape the rest, so they are best answered first.
@@ -794,6 +880,10 @@ Logged only. No need to answer now. The ones marked "Yes" shape the rest, so the
 | ASK-40 | Exporting a map | The whole map, or only what is on screen? Should opened details and citations be included? | Q-065 |  | Waiting |
 | ASK-41 | Several models | If different AI models made different parts, should the export list all of them, and which part each one made? | Q-069 |  | Waiting |
 | ASK-42 | References for citation tools | The spec promised a reference file for tools like Zotero. PDF or PNG cannot do that job. Leave it out for now? | Q-066 |  | Waiting |
+| ASK-43 | Old results | Have you used results from the old project anywhere, such as in a paper, thesis or presentation? They are affected by the checker mistake (B-44). | Q-070 | Yes | Waiting |
+| ASK-44 | Who builds the test set | Someone must mark which papers and passages are right for each test question. Is that you alone, or can a second person help? How much time can you give it? | Q-074 | Yes | Waiting |
+| ASK-45 | Size of the research | A short round that is enough to choose tools, or a deep one that could also become a research paper? | Q-074 | Yes | Waiting |
+| ASK-46 | The new repository | What will it be called, and will it be public from the first day? If it is public, this log, with your own words in it, is public too. | Q-072, Q-077 | Yes | Waiting |
 
 ---
 
@@ -832,6 +922,11 @@ My own thoughts on what could go wrong. Each one needs an answer when we design 
 | RISK-27 | Model details do not make results repeatable | Companies update models, and the same settings can still give different answers. The export should not suggest otherwise. | Q-069 |
 | RISK-28 | Large maps may not be readable on a page | A map with hundreds of points will be tiny on one PDF page. | Q-065, Q-066 |
 | RISK-29 | Feedback is sent to an outside AI company | Reasons and examples in the log may hold private research ideas. The researcher must know this. | Q-055 |
+| RISK-30 | Results from others may not hold for us | Most published tests use AI or medical papers. Our field, papers and small computer are different. | Q-071, Q-074 |
+| RISK-31 | Research without end | There is always a newer method. Each step needs a clear stopping point. | Q-074 |
+| RISK-32 | A small test set can mislead | With few questions, or only one person marking them, a tool can win by luck. | Q-074 |
+| RISK-33 | Services change or shut down | All three AI models set in the old project have been retired. Models must be easy to swap. | Q-070, Q-075 |
+| RISK-34 | Copying old mistakes | If we copy old code, its hidden defects come along. We carry over ideas and write new code. | Q-072, Q-075 |
 
 ---
 
@@ -848,3 +943,7 @@ My own thoughts on what could go wrong. Each one needs an answer when we design 
 ### Batch 3 (2026-12-22)
 
 > Then comes one more set of questions, which is based on instructions. So in the map and the detail section. So as I said before, protocols and instructions for AI safety and AI alignment, like rules, do's, don'ts, creating example scenarios to showcase reasoning, and reinforcement learning. So learning from human drafts or changes when they approve or disapprove, take it in as feedback, asked. So there will be required fields of why they approved or disapproved this, and so that the AI understands, and the AI will show its own understanding again and again. Whenever there are made changes, AI will show its own understanding of it, so that it will be able to better understand the behavior. Take it in as feedback and update the responses, customize responses. So basically, and keep a log of these RL behaviors so that the application gets more customized towards the users. So as and when there are more feedbacks, okay, as and when there are more feedbacks, as and when there are more reasonings, as and when there are more example scenarios, more inclusions, more exclusions. So the model will also give you its own reasoning and its own example scenario, so that you can approve and disapprove, and you can also say what you approve and disapprove in that as well. And so the model will reformat it, and it will show you again. And once it is finalized, it will log your RL behavior, it will log this RL feedback in something which will be used for future purposes. Like from then on, the map gets adaptive. From then on, the system gets adapted and customized to your understanding, so that it does not make the same mistakes again. And these logs will also be shown to the user, like in a side panel. These logs can also be shown. These logs will be passed to the LLM in prompts as well, with proper system instructions. So this is actually becoming a very advanced and good system. They can add their own instructions as a top layer, as you specified. And yes, I like your point where you pointed out that show how much was read. So is was only full text read, or was only abstract read, or only like the results or figures were read. So always show transparency is very important here. Now you have specified some features as well, right, in the v2md, where you said about the like button and the suggestions and the notes and everything. So how will these features be added, like front end side as well? How will they be added? Would it be different tabs, or would it be on the same tab? And how will these features be logged? How will these changes be logged? So like, if if it is liked, then there will be some symbol on that specific thing. If there are notes or suggestions, then a special section would be added in that specific thing. um there will be, or maybe would there be a different section for notes? How will it be structured? Then that is also very important. So you can take inspiration from Notion, sites like Notion. And with there, and if there are some, suppose, new features to check, like to check for some things that you said, will there be different tabs for it? So that is also important. Then yes, exports as well, we need to focus on exports as well. Like in the export, if the person exports something from a project, if they want to export, let's say, the full map, and let's say if they want to export only the map, so they will be exporting only the map. And for now, let's keep everything in PDF or PNG format only. So if it's a map, they will get an option to export it in PDF or PNG. If they want the entire project export, something like that, so they can so we will have to finalize the format on what will go in the project export, how will it go in the project export. So the map will go, the details that were extracted will go, the details section, then the notes, the citations, the findings, the changes that were logged on by the researcher, like in the relationships or in the edges. So the changes that were logged on will go. Um, and also at the start of each of this will be the model characteristics, like at what temperature the model was at, which model was it, and the model characteristics basically. So deciding on the format PDF as well. Now if you have your own questions on each of the part of this, you can add it, and please log it accordingly.
+
+### Batch 4 (2026-12-22)
+
+> Also, I need you to include this set of questions as well in a different section because it is very, very important because it forms the base of everything. First, this is about the tech stack and the different frameworks that we will be adapting for retrieval. So I need to first see, like I need Claude to first see that if the current framework actually good for, you know, going forward. Is it actually good, or do we need to research some more better frameworks for retrieval quality, and how does it differ from our framework? And yeah, is it a good idea that I should continue working in this repository, or should I create a new repository with an entirely new project so that it is better that it does not mix or something? So that is also one more thing. Should I create a new repository altogether? But you need to take into account the framework of this entire architecture as well. Like you have different architecture plans, and you have architecture v2 as well. You have the implementation plans. So you need to go through this everything, and you need to see the up to date architecture actually of the system. And you already have an understanding.md. So basically, do you think that this current architecture will suffice, or is there some, or do we need to do better research on the architecture behind the retrieval quality? Because I think we need to do research on architecture behind retrieval quality, and I do think that we need to start a new repo. And yeah, so how do you think I should proceed here? Maybe we, like, maybe in understanding.md you can go through all these plans, right? Go through all these architecture plans and everything, and you can see which of the tech stack, or which of the framework will, or which of the framework ideas or sections that we can use in our uh, new project, and you can update that in understanding.md directly, so that it is better. And I think, yeah, we will be starting a new repository. So we will be shifting from this repository. I will have to transfer this understanding.md, the products v2.md, the evidence atlas.spec.md, then these questions.md, decisions.md, and sections.md. I will have to transfer that into the new repository. So I want you to update all that we have decided now in the required files, and then I will create a new repo, and we can get started on that.

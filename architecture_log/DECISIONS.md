@@ -34,6 +34,8 @@ These come from what you have told me directly.
 | DEC-024 | 2026-12-22 | **Liked items carry a visible symbol.** *(Q-061)* | S16, S17 |
 | DEC-025 | 2026-12-22 | **Exports are PDF or PNG only for now.** The map can be exported alone, in either one. *(Q-065, Q-066)* | S18 |
 | DEC-026 | 2026-12-22 | **The project export holds** the map, details, notes, citations, findings and the researcher's logged changes. **Each export starts with the AI model used and its settings.** *(Q-068, Q-069)* | S10, S18 |
+| DEC-027 | 2026-12-22 | **Evidence Atlas gets a new repository**, which you create. The planning files move there. The old code does not. The old repository stays as an archive. *(Q-072, Q-077)* | S00, S24 |
+| DEC-028 | 2026-12-22 | **We research retrieval before choosing its design.** The tools named in earlier plans are candidates only. *(Q-071, Q-074)* | S00, S05, S22 |
 
 ## Waiting for you
 
@@ -45,6 +47,8 @@ My smaller questions are in [QUESTIONS.md](QUESTIONS.md), numbered `ASK-01` onwa
 | OPEN-02 | Which field do we test in first? | Information systems and human-computer interaction | S22 |
 | OPEN-03 | Where does the graph live: Neo4j (a graph database), or Postgres (a regular database)? | Decide in S08. The earlier plan leaned to Postgres because free Neo4j goes to sleep when unused. | S08, S19 |
 | OPEN-04 | Do people need to sign in, or is Version 1 for one person on their own machine? | Decide early, because it changes how keys and data are stored | S21 |
+| OPEN-05 | Do you approve the carry-over list in [UNDERSTANDING.md](../UNDERSTANDING.md), Part A? | Yes: keep the ideas, write new code | S00, S24 |
+| OPEN-06 | Do you approve the research plan (R1 to R8) in [S00](sections/S00-foundation.md)? | Yes, starting with the test set (R1) | S00 |
 
 ## Places where our own documents disagree
 
@@ -52,17 +56,16 @@ We must settle these, so they do not become hidden mistakes.
 
 | Topic | The conflict | Settle in |
 |---|---|---|
-| Relationship types | The earlier plan has a fixed list of 8. The spec has 6 ready-made ones plus your own. | S08, S09 |
+| Relationship types | The old code has a fixed list of 5, the earlier plan has 8, and the spec has 6 ready-made ones plus your own. | S08, S09 |
 | Use of AI when asking questions | The earlier plan says the AI model is optional at question time. The spec promises written answers, which normally need it. | S10, S12 |
-| OpenAlex key | An earlier document says no key is needed. OpenAlex announced that keys are required from February 2026. | S02 |
-| Reinforcement learning | The spec leaves it out, but you want the app to learn from feedback. **Meaning now settled (DEC-022):** feedback is saved and passed to the AI in its prompts, and the model is not retrained. The spec wording still needs updating. | S26 |
-| Export formats | The spec promises notes as a document and a reference file for citation tools. You now want PDF or PNG only (DEC-025, ASK-42). | S18 |
+| OpenAlex key | **Settled.** A key is required since February 2026. The spec and `PRODUCT_DIRECTION_V2.md` now say so. | S02 |
+| Reinforcement learning | **Settled (DEC-022).** Feedback is saved and passed to the AI in its prompts. The model is not retrained. The spec now says so. | S26 |
+| Export formats | **Settled for now (DEC-025):** PDF or PNG only. The spec now says so. Still open: the reference file for citation tools (ASK-42). | S18 |
 
 ## Notes to remember
 
-- **The product spec needs an update once S03 is settled.** Its steps 3 and 4 do not yet include the scope form, keywords, filters or the live view (DEC-008 to DEC-011).
-- **It also needs an update once S15, S25 and S26 are settled**, for forking maps and learning from corrections (DEC-015, DEC-016). The same goes for S04, S17 and S18: the reading badge, likes and exports (DEC-023 to DEC-026).
-- **If we reuse the old checking code, fix this first.** `utils/nli_verifier.py` reads the checking model's three scores in the wrong order: it takes the "neutral" score as "supports", and "supports" as "neutral". The [model's documentation](https://github.com/UKPLab/sentence-transformers/blob/master/docs/cross_encoder/pretrained_models.md) gives the order as contradiction, entailment, neutral. Past groundedness results are therefore unreliable. Not fixed yet.
+- **The product spec was brought up to date on 2026-12-22** with DEC-008 to DEC-028. Where something is agreed but its details are open, the spec says so.
+- **If we reuse the old checking code, fix this first.** `utils/nli_verifier.py` reads the checking model's three scores in the wrong order: it takes the "neutral" score as "supports", and "supports" as "neutral". The [model's documentation](https://github.com/UKPLab/sentence-transformers/blob/master/docs/cross_encoder/pretrained_models.md) gives the order as contradiction, entailment, neutral. Past groundedness results are therefore unreliable. Not fixed, because the old code is not carried over. See B-44 in [UNDERSTANDING.md](../UNDERSTANDING.md).
 
 ## Form for a full entry
 

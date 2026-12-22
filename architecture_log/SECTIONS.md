@@ -1,6 +1,6 @@
 # Sections of the project
 
-The project is divided into **26 sections**: one on scope, then 25 in 6 groups. Each lists what we must settle. This is a first version: your questions may add, split or merge sections.
+The project is divided into **27 sections**: the foundation, one on scope, then 25 in 6 groups. Each lists what we must settle. This is a first version: your questions may add, split or merge sections.
 
 All sections are **Not started** unless marked otherwise in the overview.
 
@@ -10,6 +10,7 @@ S25 and S26 were added after your second batch of questions. They have the highe
 
 | Section | Name | Group | Status |
 |---|---|---|---|
+| S00 | [Foundation](sections/S00-foundation.md) | Start | In discussion |
 | S01 | Product scope | Start | Not started |
 | S02 | Paper sources and connections | A | Not started |
 | S03 | Understanding the question and choosing papers | A | Collecting questions |
@@ -60,6 +61,17 @@ This picture is a first sketch. Whether maps and details share one base is still
 ---
 
 ## Start
+
+### S00: Foundation
+The base for everything else: the framework, the tools and the new repository. Details are in [its own file](sections/S00-foundation.md).
+
+**To settle:**
+- Whether the old framework is good enough *(Q-070, answered: no)*
+- Which better methods exist, and which work for us *(Q-071, Q-074)*
+- What we carry over from the old project *(Q-075)*
+- Moving to a new repository *(Q-072, Q-077)*
+
+**Connects to:** S05, S20, S22, S24
 
 ### S01: Product scope
 What we build, for whom, and what we leave out.
@@ -445,7 +457,7 @@ Deployment, speed, cost and watching for problems.
 What we carry over, and in which order we build.
 
 **To settle:**
-- Keep, rewrite or drop, decided only after the design is settled
+- Keep or drop: a first list is in Part A of [UNDERSTANDING.md](../UNDERSTANDING.md) *(Q-075)*. No old code moves over (DEC-027).
 - Folder structure of the new project
 - Build order, with something usable at each stage
 - The README and how the project is presented on GitHub
@@ -477,14 +489,16 @@ For the extra features: *Read these first* belongs to S03, *Shaky ground* to S07
 
 ## Suggested order of work
 
-1. **S01** scope, and the sign-in question from **S21**
-2. **S20 and S19**, first pass only: the overall picture and what we store
-3. **S02 to S05**: getting and finding evidence
-4. **S06, S07, S25, S08**: claims, labels, themes and graph
-5. **S10, S11, S12**: how the AI works and answers
-6. **S13 and S14**: a full review. Each earlier section also has its own safety and honesty check.
-7. **S09, S26, S15 to S18**: customising, learning from corrections and daily use
-8. **S19 to S21**, second pass: final details
-9. **S22 to S24**: testing, running and build order
+1. **S00** foundation: move to the new repository, approve the carry-over list and the research plan
+2. **S01** scope, and the sign-in question from **S21**
+3. **Research R1 to R5** from S00: build the test set, then compare methods for finding evidence
+4. **S20 and S19**, first pass only: the overall picture and what we store. Includes R8, the test of Pydantic AI and LangGraph.
+5. **S02 to S05**: getting and finding evidence, using the research results
+6. **S06, S07, S25, S08**: claims, labels, themes and graph. Includes R6 and R7.
+7. **S10, S11, S12**: how the AI works and answers
+8. **S13 and S14**: a full review. Each earlier section also has its own safety and honesty check.
+9. **S09, S26, S15 to S18**: customising, learning from corrections and daily use
+10. **S19 to S21**, second pass: final details
+11. **S22 to S24**: testing, running and build order
 
 Testing is designed along the way: no section is settled until we know how to test it.

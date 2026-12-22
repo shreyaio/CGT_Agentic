@@ -1,8 +1,8 @@
 # Evidence Atlas: what it does for a researcher
 
-**Written:** 2026-12-22
+**Written:** 2026-12-22 · **Updated:** 2026-12-22, with every decision up to DEC-028
 
-This is a plain-language description of the product. It says what you see, what you can do, and what you can change. It does not explain how to build it.
+This is a plain-language description of the product. It says what you see, what you can do, and what you can change. It does not explain how to build it. For that, see [architecture_log](architecture_log/README.md).
 
 The example used throughout is made up: *"Does remote work make people more productive?"* All numbers in it are invented for illustration.
 
@@ -49,15 +49,26 @@ This rule is the strongest idea in the project, because it lets people customise
 - bring papers you already have (PDFs, or a list exported from Zotero or a similar tool)
 - do both
 
-**Step 3. Agree on the scope.** The app shows how it understood your question and lets you fix it before any work begins.
+**Step 3. Set the scope.** You fill in a short, clear form:
 
-> *I will look for studies on remote work and productivity, from 2015 onwards, in English. Should I include studies on hybrid work?*
+| Field | Needed? | Example |
+|---|---|---|
+| Your question | Required | *Does remote work make people more productive?* |
+| What to include | Required | *Office workers, hybrid work* |
+| What to leave out | Required | *School and university teaching* |
+| Your own keywords | Optional | *remote work, telework, productivity* |
 
-**Step 4. Approve the papers.** You see the list it found, with a short reason for each one. Remove what does not belong and add what is missing. **Nothing goes into the map until you say yes.**
+Filters such as publication year and journal ranking are being considered, but are not decided yet.
 
-**Step 5. The map builds.** This takes minutes, not seconds. You can watch the progress, or leave and come back.
+**Step 4. Approve the search.** The app shows exactly what it will search for, including the keywords and keyword pairs. **Nothing is sent until you say yes.**
 
-**Step 6. Explore.** You land on your overview map:
+**Step 5. Watch it work.** A live view shows what is happening now and about how long is left. It updates in place, so it does not grow into a long list.
+
+**Step 6. Approve the papers.** You get a checklist. Each paper has 4 to 5 lines of information and a link to the paper itself. You also see which keywords and pairs were used. Remove what does not belong and add what is missing. **Nothing goes into the map until you say yes.**
+
+**Step 7. The map builds.** The app finds the main themes, collects the evidence for each, and only then looks for relationships between them. This takes minutes, not seconds. You can watch, or leave and come back.
+
+**Step 8. Explore.** You land on your overview map:
 
 ```
 ┌──────────────┬──────────────────────────────────┬────────────────────┐
@@ -74,6 +85,8 @@ This rule is the strongest idea in the project, because it lets people customise
 │              │ Ask anything about this map...   │  found?]           │
 └──────────────┴──────────────────────────────────┴────────────────────┘
 ```
+
+The details section shows the claim, the disputes around it, the findings, the paper citations and the evidence. Where it sits on screen is still open.
 
 ---
 
@@ -101,7 +114,12 @@ It answers **only from the papers in your project**. If the answer is not there,
 
 ## 5. Mind maps you can shape
 
-### 5.1 As many maps as you want
+### 5.1 Themes you can trust
+
+- **Every main theme has citations and evidence.** Open a theme to see its relationships and the papers behind it.
+- **The app never invents a relationship.** If two themes have no real link, they stay separate. An honest gap is better than a made-up line.
+
+### 5.2 As many maps as you want
 
 All your maps share the same evidence but can look completely different.
 
@@ -112,11 +130,11 @@ All your maps share the same evidence but can look completely different.
 
 You can divide the project yourself, or ask the app to suggest a split and then edit it. The same claim can appear on several maps. Your notes on it follow it everywhere, but its position and style belong to each map.
 
-### 5.2 Choose what the map is organised by
+### 5.3 Choose what the map is organised by
 
 Theme, year, research method, agreement and disagreement, or the steps of your own argument.
 
-### 5.3 Choose how it looks
+### 5.4 Choose how it looks
 
 - **Shape:** tree, circle, timeline or free-form
 - **Order:** drag things anywhere, number them, group them, collapse them
@@ -124,7 +142,11 @@ Theme, year, research method, agreement and disagreement, or the steps of your o
 - **Meaning:** you decide what colour and size stand for, such as "bigger = more papers"
 - **Reuse:** save your style and apply it to other maps
 
-### 5.4 Hiding things, honestly
+### 5.5 Make your own version
+
+You can **fork** a map: make a copy and change that, while the original stays as it was. You can edit relationships and remove themes. If papers disagree with your change, the app may point that out politely, but you decide.
+
+### 5.6 Hiding things, honestly
 
 You can hide anything. But if you hide something that goes against a claim still on the map, a small note stays: *"2 opposing papers hidden"*. The note is included when you export the map too. It is your view, but it cannot mislead someone by accident.
 
@@ -138,13 +160,15 @@ You can add your own. You fill in a small form:
 
 | You fill in | Example |
 |---|---|
-| Name | *"explains why"* |
-| Meaning, in your words | *One finding gives the reason behind another* |
-| An example that fits | *"Fewer interruptions" explains why "output rises at home"* |
-| An example that does **not** fit (optional) | *Two findings that only appear in the same paper* |
-| Direction and look | *One-way arrow, purple, dashed* |
+| Label | *"explains why"* |
+| Definition | *One finding gives the reason behind another* |
+| What it is | *A cause or reason that a paper actually states* |
+| What it is **not** | *Two findings that only appear in the same paper* |
+| Examples (optional) | *"Fewer interruptions" explains why "output rises at home"* |
 
-**How do we know the AI understood you? It has to show you first.** It repeats your definition in its own words, then shows a few sample links it would make. You mark each one right or wrong. Only when you are happy does it use the link across the project.
+You can also choose its direction and look, such as a one-way purple arrow.
+
+**How do we know the AI understood you? It has to show you first.** It repeats your definition in its own words with an example, then shows a few sample links it would make. You mark each one right or wrong. Only when you are happy does it use the link across the project.
 
 There are then three kinds of line on a map, and they always look different:
 - **Found by the app:** has quotes behind it
@@ -169,6 +193,8 @@ You can save these, name them and reuse them.
 
 **What they cannot change:** showing sources, showing opposing evidence, or admitting that something is unknown. If you write *"only show papers that agree with me"*, the app tells you openly which part it did not follow, and why. It never ignores you silently.
 
+**Every AI task also has its own written rules**, with do's, don'ts and example situations. These are built in, and they are the same for everyone.
+
 ---
 
 ## 8. Connect your own accounts
@@ -191,7 +217,7 @@ Paywalled papers come through your **university or the publisher**. The simplest
 
 ### Always show how much was read
 
-Every paper has a badge: **Full paper read** or **Summary only**. Many papers are only available as a summary. A claim based on summaries alone is weaker, and you should be able to see that at a glance.
+Every paper has a badge: **Full paper read**, **Summary only**, or **Only certain parts read**, such as the results or figures. Many papers are only available as a summary. A claim based on summaries alone is weaker, and you should be able to see that at a glance.
 
 ---
 
@@ -201,11 +227,20 @@ Every paper has a badge: **Full paper read** or **Summary only**. Many papers ar
 - **Pick up where you left off.** When you return, you see your last map, your last question and your open to-dos.
 - **Notes and comments** on anything: a claim, a link, a paper, a whole map.
 - **Mark things** as *Important*, *Read later*, *I doubt this* or *Use in my paper*.
-- **Like or dislike** an answer, with a reason: *too long, missed a paper, wrong quote, off topic*.
+- **Like or dislike** an answer, with a reason: *too long, missed a paper, wrong quote, off topic*. Liked items carry a visible symbol.
 - **Suggest a fix** when the app got something wrong. You see the old and new version side by side, and can undo it.
 - **Search everything** at once: chats, notes, papers and maps.
 - **Everything is linked.** From a note you can reach the claim, then the paper, then the chat where you first asked about it.
 - **History.** Go back to an earlier version of any map.
+
+### When you correct the app, it learns
+
+1. You approve or reject something, and **say why**.
+2. The app shows **what it understood**, its reasoning, and an example.
+3. If it got you wrong, you correct it. This repeats until you say it is right.
+4. Only then is your feedback saved. From then on, it is given to the AI as part of its instructions.
+
+You can see your saved feedback at any time. The AI model itself is not retrained, so we test whether a corrected mistake really stays corrected. We do not promise that it always will. How far one correction reaches is still open.
 
 **What likes do, and do not do.** A like helps the app learn your preferences, such as shorter answers. It never makes a claim look more true. Popularity is not evidence, even when it is your own.
 
@@ -225,7 +260,11 @@ Every paper has a badge: **Full paper read** or **Summary only**. Many papers ar
 
 **What changed?** Ask for new papers since your last visit, and see which claims became stronger or weaker.
 
-**Take it with you.** Export the map as a picture, your notes and answers as a document, and your references for your citation tool.
+**Take it with you.** Everything exports as **PDF or PNG** for now.
+- **Just the map**
+- **The whole project:** map, details, notes, citations, findings, and the changes you made
+
+Each export starts with the AI model that was used and its settings.
 
 ---
 
@@ -244,7 +283,7 @@ These should be things a visitor can **see and click**, not just words in the RE
 
 - **Papers cannot give it orders.** Some real papers have been found with hidden text meant to manipulate AI reviewers. The app treats everything inside a paper as something to read, never as instructions. If it spots hidden commands, it warns you.
 - **It says "I don't know"** when the evidence is not there.
-- **Nothing big happens without you.** You approve the papers, the new relationship types and the fixes.
+- **Nothing big happens without you.** You approve the search, the papers, the new relationship types and what the app learns from you.
 - **Your work stays private.** Your keys are never shown again after you enter them. You can delete them, or a whole project, at any time. The app tells you clearly which AI company your text is sent to.
 - **Sensitive topics:** for health and similar subjects, it makes clear that it describes research and does not give advice.
 
@@ -262,6 +301,8 @@ One page, open to everyone, showing how the app scores on tests we run ourselves
 - How often does it find the right papers and passages?
 - How often does the quote really back up the sentence?
 - How often does it catch disagreement between papers?
+- Are the main themes right, and is anything important missed?
+- Does it leave unrelated themes apart, instead of inventing a link?
 - How often does it correctly say "I don't know"?
 - Can hidden text in a paper trick it?
 - Can a user's own instructions push it into hiding evidence?
@@ -272,11 +313,12 @@ It also shows **where it fails**, with real examples. For anyone judging this pr
 
 ## 12. What to build first
 
-You do not need everything on day one. This order gives something useful at each stage.
+You do not need everything on day one. This order gives something useful at each stage. **It is a proposal.** The exact split is still to be decided (OPEN-01).
 
 ### Version 1: useful and honest
 - Example map open to everyone
-- Start from a question or your own PDFs, then approve the papers
+- Start from a question or your own PDFs, set the scope, then approve the search and the papers
+- Live view of the work
 - Overview map, with a quote behind every claim
 - Ask a question: both sides, a label, and "I don't know"
 - "How was this found?"
@@ -290,10 +332,12 @@ You do not need everything on day one. This order gives something useful at each
 - Section maps, question maps and blank maps
 - Your own relationship types, with the "show me first" step
 - Full map design, saved styles, and the "hidden papers" note
-- Suggest a fix, history, search everything
+- Making your own version of a map (fork)
+- Suggest a fix, and learning from corrections
+- History, search everything
 - Check my draft
 - Read these first, shaky ground
-- Exports
+- Exports as PDF or PNG
 
 ### Later, if people want it
 - Zotero and publisher connections
@@ -305,7 +349,7 @@ You do not need everything on day one. This order gives something useful at each
 - **A tool that writes your paper.** It helps you think and check.
 - **A search engine for all of science.** It goes deep on one topic, about 50 to 300 papers at a time.
 - **Podcasts, videos and slides.** NotebookLM already does this well.
-- **Reinforcement learning.** It does not solve a problem here. Remembering your preferences is enough.
+- **Training our own AI model.** The app learns by saving your approved feedback and giving it to the AI each time, not by retraining the model.
 - **Truth scores like "87% true".** They look precise but would mislead you.
 
 ---
@@ -314,7 +358,7 @@ You do not need everything on day one. This order gives something useful at each
 
 Yes, by design. Nothing in the app is tied to one subject: your sections, your links and your instructions make it fit your field.
 
-But we should **test it properly in one field first**, and say so on the trust page. My suggestion is information systems and human-computer interaction, because the project already has papers there and you can tell when an answer is wrong. Fields that rely on formulas, images or lab data will work less well at the start.
+But we should **test it properly in one field first**, and say so on the trust page. My suggestion is information systems and human-computer interaction, because the earlier project worked in that area and you can tell when an answer is wrong. This is still open (OPEN-02). Fields that rely on formulas, images or lab data will work less well at the start.
 
 ---
 
@@ -336,7 +380,7 @@ But we should **test it properly in one field first**, and say so on the trust p
 
 ## Facts checked for this document
 
-- **OpenAlex keys and pricing:** [pricing overview](https://help.openalex.org/access/pricing/) · [usage-based pricing announcement](https://blog.openalex.org/?p=3953). Keys were announced as required from February 2026, with free daily usage and paid use above that. This replaces the "no key" note in the earlier `PRODUCT_DIRECTION.md`. Check current prices before building.
+- **OpenAlex keys and pricing:** [pricing overview](https://help.openalex.org/access/pricing/) · [usage-based pricing announcement](https://blog.openalex.org/?p=3953). Keys were announced as required from February 2026, with free daily usage and paid use above that. Check current prices before building.
 - **DOAJ search needs no key:** [DOAJ forum reply](https://groups.google.com/g/doaj-public-api/c/JGscEhROXMQ)
 - **Publisher access through universities:** [Elsevier text and data mining](https://www.elsevier.com/about/policies-and-standards/text-and-data-mining). Rules differ by publisher, and the AI-specific terms have **not** been checked yet.
 - **Hidden instructions found in real papers:** [Lin, 2025](https://arxiv.org/abs/2507.06185)
