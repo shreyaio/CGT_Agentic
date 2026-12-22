@@ -10,7 +10,7 @@ All sections are **Not started** unless marked otherwise in the overview.
 |---|---|---|---|
 | S01 | Product scope | Start | Not started |
 | S02 | Paper sources and connections | A | Not started |
-| S03 | Understanding the question and choosing papers | A | Not started |
+| S03 | Understanding the question and choosing papers | A | Collecting questions |
 | S04 | Reading papers and splitting them up | A | Not started |
 | S05 | Search and retrieval | A | Not started |
 | S06 | Finding the claims | B | Not started |
@@ -85,9 +85,14 @@ Turns a typed question into a clear scope and an approved list of papers.
 
 **To settle:**
 - Rewriting one question into several good searches
-- Asking the researcher to confirm the scope
-- Ranking papers and giving a reason for each one
-- The approval step, and adding or removing papers later
+- The scope form (required) and the researcher's own keywords (optional) *(Q-001, Q-002)*
+- Combining the query, scope and keywords in one search, and how much each counts *(Q-003 to Q-005)*
+- Checking that scope, keywords and filters were followed *(Q-006)*
+- Filters, such as year and journal ranking *(Q-007 to Q-009)*
+- Approving the search before it is sent *(Q-010)*
+- Ranking papers, with 4 to 5 lines and a link for each *(Q-016, Q-017)*
+- The approval checklist, and adding or removing papers later *(Q-015)*
+- Showing the keywords and pairs that were used *(Q-018)*
 - How many papers per project
 - How to avoid collecting papers from only one side
 
@@ -271,6 +276,7 @@ Every screen from first visit to daily use.
 **To settle:**
 - The example map, starting a project, approving papers, waiting, exploring
 - The main screen: list, map, details, question box
+- The live activity view, updated in place, with estimated time *(Q-011 to Q-013)*
 - The settings page for keys and instructions
 - Empty, loading and error screens
 - Phones, keyboard use, and colours that colour-blind people can tell apart
@@ -368,7 +374,7 @@ Deployment, speed, cost and watching for problems.
 - Render, memory limits and slow first starts
 - Making AI helper models small enough for a normal processor
 - Automatic tests on each change
-- Logs that help us but never contain keys or private text
+- Logs and telemetry that help us but never contain keys or private text *(Q-014)*
 - Cost limits
 
 **Connects to:** S20, S21

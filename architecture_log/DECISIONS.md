@@ -15,8 +15,14 @@ These come from what you have told me directly.
 | DEC-005 | 2026-12-21 | Limits: no GPU, no self-hosted large AI models, free AI services by default, and paid means only a bigger Render server. GitHub comes first, deployment second. *(From `PRODUCT_DIRECTION_V2.md`)* | S10, S20, S23 |
 | DEC-006 | 2026-12-22 | We design the architecture **section by section, over several rounds**, and log every question and decision. | All |
 | DEC-007 | 2026-12-22 | Much of the existing code is outdated. **The design is not based on it.** We decide later what is worth reusing. | S24 |
+| DEC-008 | 2026-12-22 | **Scope is required**, entered in a clear form with inclusion and exclusion fields. **Keywords are optional.** *(Q-001, Q-002)* | S03, S16 |
+| DEC-009 | 2026-12-22 | **Nothing goes in without the researcher's approval**: not the search before it is sent, and not the papers before they enter the map. Papers are approved in a checklist. *(Q-010, Q-015)* | S03, S13, S16 |
+| DEC-010 | 2026-12-22 | **The search is fully open to the researcher**: a live view that updates in place with estimated time, and the keywords and pairs used shown with the results. *(Q-011 to Q-013, Q-018)* | S03, S16, S20 |
+| DEC-011 | 2026-12-22 | **Each paper shows 4 to 5 lines of information and a link** before the researcher decides on it. *(Q-016, Q-017)* | S03, S16 |
 
 ## Waiting for you
+
+My smaller questions about search are in [QUESTIONS.md](QUESTIONS.md), numbered `ASK-01` onwards.
 
 | ID | Choice | My recommendation | Section |
 |---|---|---|---|
@@ -37,6 +43,7 @@ We must settle these, so they do not become hidden mistakes.
 
 ## Notes to remember
 
+- **The product spec needs an update once S03 is settled.** Its steps 3 and 4 do not yet include the scope form, keywords, filters or the live view (DEC-008 to DEC-011).
 - **If we reuse the old checking code, fix this first.** `utils/nli_verifier.py` reads the checking model's three scores in the wrong order: it takes the "neutral" score as "supports", and "supports" as "neutral". The [model's documentation](https://github.com/UKPLab/sentence-transformers/blob/master/docs/cross_encoder/pretrained_models.md) gives the order as contradiction, entailment, neutral. Past groundedness results are therefore unreliable. Not fixed yet.
 
 ## Form for a full entry
