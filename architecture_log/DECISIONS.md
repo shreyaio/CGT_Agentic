@@ -49,8 +49,8 @@ My smaller questions are in [QUESTIONS.md](QUESTIONS.md), numbered `ASK-01` onwa
 | OPEN-02 | Which field do we test in first? | Information systems and human-computer interaction | S22 |
 | OPEN-03 | Where does the graph live: Neo4j (a graph database), or Postgres (a regular database)? | Decide in S08. The earlier plan leaned to Postgres because free Neo4j goes to sleep when unused. | S08, S19 |
 | OPEN-04 | Do people need to sign in, or is Version 1 for one person on their own machine? | Decide early, because it changes how keys and data are stored | S21 |
-| OPEN-05 | Do you approve the carry-over list in [UNDERSTANDING.md](../UNDERSTANDING.md), Part A? | **Approved, see DEC-029** | S00, S24 |
-| OPEN-06 | Do you approve the research plan (R1 to R8) in [S00](sections/S00-foundation.md)? | **Approved, see DEC-030** | S00 |
+| OPEN-05 | Do you approve the carry-over list in [UNDERSTANDING.md](../UNDERSTANDING.md), Part A? | Yes: keep the ideas, write new code. **Approved, see DEC-029** | S00, S24 |
+| OPEN-06 | Do you approve the research plan (R1 to R8) in [S00](sections/S00-foundation.md)? | Yes, starting with the test set (R1). **Approved, see DEC-030** | S00 |
 
 ## Places where our own documents disagree
 
