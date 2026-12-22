@@ -48,7 +48,7 @@ A requirement can be agreed while **how** we build it is still open. That is why
 | Q-036 | Requirement | Ask why something was wrong | S26 (also S16) | New | DEC-016 |
 | Q-037 | Requirement | Show what it understood | S26 (also S14) | New | DEC-016 |
 | Q-038 | Requirement | Save only after approval | S26 (also S17) | New | DEC-016 |
-| Q-039 | Idea | RL logs | S26 | Parked (you will explain later) | - |
+| Q-039 | Requirement | RL logs | S26 | Explained in batch 3 (Q-049 to Q-055) | DEC-021, DEC-022 |
 | Q-040 | Requirement | Protocols and rules for every AI task | S11 (also S13, S14) | New | DEC-017 |
 | Q-041 | Question | One base or separate lanes | S20 (also S05, S12, S15) | New | - |
 | Q-042 | Question | RAG for mind maps | S05 (also S15) | New | - |
@@ -57,6 +57,28 @@ A requirement can be agreed while **how** we build it is still open. That is why
 | Q-045 | Requirement | The AI repeats the definition | S09 (also S14) | New | DEC-019 |
 | Q-046 | Question | Format of the AI's reply | S09 (also S11) | New | - |
 | Q-047 | Idea | Pydantic AI instead of LangGraph | S20 (also S09, S11) | New | - |
+| Q-048 | Requirement | What a protocol contains | S11 (also S13, S14) | New | DEC-020 |
+| Q-049 | Requirement | A reason is required | S26 (also S16) | New | DEC-021 |
+| Q-050 | Requirement | AI shows its understanding after changes | S26 (also S14) | New | DEC-021 |
+| Q-051 | Requirement | Repeat until it is right | S26 | New | DEC-021 |
+| Q-052 | Requirement | Log the final feedback | S26 (also S19) | New | DEC-021 |
+| Q-053 | Requirement | The system adapts | S26 (also S25, S08) | New | DEC-022 |
+| Q-054 | Requirement | Logs visible in a side panel | S26 (also S16) | New | DEC-022 |
+| Q-055 | Requirement | Logs go into the prompts | S11 (also S26) | New | DEC-022 |
+| Q-056 | Requirement | Own instructions as a top layer | S11 | New | DEC-004 |
+| Q-057 | Requirement | Reading badge with more detail | S04 (also S16) | New | DEC-023 |
+| Q-058 | Question | Where these features appear | S17 (also S16) | New | - |
+| Q-059 | Question | Same tab or different tabs | S16 (also S17) | New | - |
+| Q-060 | Question | How these changes are logged | S17 (also S19) | New | - |
+| Q-061 | Requirement | Symbol on liked items | S17 (also S16) | New | DEC-024 |
+| Q-062 | Question | Where notes and suggestions go | S17 (also S16) | New | - |
+| Q-063 | Idea | Inspiration from Notion | S16 (also S17) | New | - |
+| Q-064 | Question | Tabs for the checking tools | S16 (also S12) | New | - |
+| Q-065 | Requirement | Export only the map | S18 (also S15) | New | DEC-025 |
+| Q-066 | Requirement | PDF or PNG only | S18 | New | DEC-025 |
+| Q-067 | Question | Format of the project export | S18 | New | - |
+| Q-068 | Requirement | Contents of the project export | S18 (also S17, S26) | New | DEC-026 |
+| Q-069 | Requirement | Model information at the start | S18 (also S10) | New | DEC-026 |
 
 ---
 
@@ -425,13 +447,14 @@ A requirement can be agreed while **how** we build it is still open. That is why
 - **Decision:** DEC-016
 
 #### Q-039: RL logs
-- **Type:** Idea
+- **Type:** Requirement (was Idea)
 - **Section:** S26
 - **In your words:** "I will talk about these RL logs later."
 - **What I understood:** You will explain these logs later.
-- **Status:** Parked (you will explain later)
+- **Status:** Explained in batch 3 (Q-049 to Q-055)
 - **Answer:** not yet
-- **Decision:** -
+- **Decision:** DEC-021, DEC-022
+- **Updates:** 2026-12-22, no longer parked
 
 ### Rules for the AI
 
@@ -513,6 +536,216 @@ A requirement can be agreed while **how** we build it is still open. That is why
 
 ---
 
+## Batch 3: rules, feedback, features on screen and exports (2026-12-22)
+
+### Rules, and learning from feedback
+
+#### Q-048: What a protocol contains
+- **Type:** Requirement
+- **Section:** S11 (also S13, S14)
+- **In your words:** "protocols and instructions for AI safety and AI alignment, like rules, do's, don'ts, creating example scenarios to showcase reasoning"
+- **What I understood:** Each protocol has rules, do's, don'ts and example scenarios that show the reasoning.
+- **Status:** New
+- **Answer:** not yet
+- **Decision:** DEC-020
+
+#### Q-049: A reason is required
+- **Type:** Requirement
+- **Section:** S26 (also S16)
+- **In your words:** "there will be required fields of why they approved or disapproved this"
+- **What I understood:** When the researcher approves or disapproves, they must fill in why.
+- **Status:** New
+- **Answer:** not yet
+- **Decision:** DEC-021
+
+#### Q-050: AI shows its understanding after changes
+- **Type:** Requirement
+- **Section:** S26 (also S14)
+- **In your words:** "Whenever there are made changes, AI will show its own understanding of it"
+- **What I understood:** After a change, the AI explains what it understood from it.
+- **Status:** New
+- **Answer:** not yet
+- **Decision:** DEC-021
+
+#### Q-051: Repeat until it is right
+- **Type:** Requirement
+- **Section:** S26
+- **In your words:** "you can also say what you approve and disapprove in that as well. And so the model will reformat it, and it will show you again."
+- **What I understood:** The AI gives its reasoning and an example scenario. The researcher can correct those too. The AI tries again until it is final.
+- **Status:** New
+- **Answer:** not yet
+- **Decision:** DEC-021
+
+#### Q-052: Log the final feedback
+- **Type:** Requirement
+- **Section:** S26 (also S19)
+- **In your words:** "once it is finalized, it will log your RL behavior"
+- **What I understood:** Only the finalised version is saved, for future use.
+- **Status:** New
+- **Answer:** not yet
+- **Decision:** DEC-021
+
+#### Q-053: The system adapts
+- **Type:** Requirement
+- **Section:** S26 (also S25, S08)
+- **In your words:** "the system gets adapted and customized to your understanding, so that it does not make the same mistakes again"
+- **What I understood:** Later maps and answers follow the saved feedback.
+- **Status:** New
+- **Answer:** not yet
+- **Decision:** DEC-022
+
+#### Q-054: Logs visible in a side panel
+- **Type:** Requirement
+- **Section:** S26 (also S16)
+- **In your words:** "these logs will also be shown to the user, like in a side panel"
+- **What I understood:** The researcher can see their saved feedback, for example in a side panel.
+- **Status:** New
+- **Answer:** not yet
+- **Decision:** DEC-022
+
+#### Q-055: Logs go into the prompts
+- **Type:** Requirement
+- **Section:** S11 (also S26)
+- **In your words:** "These logs will be passed to the LLM in prompts as well, with proper system instructions."
+- **What I understood:** Saved feedback is given to the AI model inside its prompts. The model itself is not retrained.
+- **Status:** New
+- **Answer:** not yet
+- **Decision:** DEC-022
+
+#### Q-056: Own instructions as a top layer
+- **Type:** Requirement
+- **Section:** S11
+- **In your words:** "They can add their own instructions as a top layer, as you specified."
+- **What I understood:** This confirms your earlier decision.
+- **Status:** New
+- **Answer:** not yet
+- **Decision:** DEC-004
+
+### Showing how much was read
+
+#### Q-057: Reading badge with more detail
+- **Type:** Requirement
+- **Section:** S04 (also S16)
+- **In your words:** "is was only full text read, or was only abstract read, or only like the results or figures were read"
+- **What I understood:** Show exactly which parts were read: full text, abstract only, or only parts such as results or figures.
+- **Status:** New
+- **Answer:** not yet
+- **Decision:** DEC-023
+
+### Likes, notes and suggestions on screen
+
+#### Q-058: Where these features appear
+- **Type:** Question
+- **Section:** S17 (also S16)
+- **In your words:** "how will these features be added, like front end side as well?"
+- **What I understood:** How likes, notes, suggestions and similar features look and work on screen.
+- **Status:** New
+- **Answer:** not yet
+- **Decision:** -
+
+#### Q-059: Same tab or different tabs
+- **Type:** Question
+- **Section:** S16 (also S17)
+- **In your words:** "Would it be different tabs, or would it be on the same tab?"
+- **What I understood:** Whether they live beside the content or on pages of their own.
+- **Status:** New
+- **Answer:** not yet
+- **Decision:** -
+
+#### Q-060: How these changes are logged
+- **Type:** Question
+- **Section:** S17 (also S19)
+- **In your words:** "how will these features be logged? How will these changes be logged?"
+- **What I understood:** What we record when someone likes, notes or changes something.
+- **Status:** New
+- **Answer:** not yet
+- **Decision:** -
+
+#### Q-061: Symbol on liked items
+- **Type:** Requirement
+- **Section:** S17 (also S16)
+- **In your words:** "if it is liked, then there will be some symbol on that specific thing"
+- **What I understood:** A liked item carries a visible symbol.
+- **Status:** New
+- **Answer:** not yet
+- **Decision:** DEC-024
+
+#### Q-062: Where notes and suggestions go
+- **Type:** Question
+- **Section:** S17 (also S16)
+- **In your words:** "If there are notes or suggestions, then a special section would be added in that specific thing. um there will be, or maybe would there be a different section for notes? How will it be structured?"
+- **What I understood:** Either inside the item they belong to, or in a separate notes area. You are still deciding.
+- **Status:** New
+- **Answer:** not yet
+- **Decision:** -
+
+#### Q-063: Inspiration from Notion
+- **Type:** Idea
+- **Section:** S16 (also S17)
+- **In your words:** "you can take inspiration from Notion, sites like Notion"
+- **What I understood:** Look at how Notion organises pages, notes and side panels.
+- **Status:** New
+- **Answer:** not yet
+- **Decision:** -
+
+#### Q-064: Tabs for the checking tools
+- **Type:** Question
+- **Section:** S16 (also S12)
+- **In your words:** "if there are some, suppose, new features to check, like to check for some things that you said, will there be different tabs for it?"
+- **What I understood:** Whether tools such as *Check a claim* and *Check my draft* get their own tabs.
+- **Status:** New
+- **Answer:** not yet
+- **Decision:** -
+
+### Exports
+
+#### Q-065: Export only the map
+- **Type:** Requirement
+- **Section:** S18 (also S15)
+- **In your words:** "if they want to export only the map, so they will be exporting only the map"
+- **What I understood:** The map can be exported alone.
+- **Status:** New
+- **Answer:** not yet
+- **Decision:** DEC-025
+
+#### Q-066: PDF or PNG only
+- **Type:** Requirement
+- **Section:** S18
+- **In your words:** "for now, let's keep everything in PDF or PNG format only"
+- **What I understood:** No other formats for now. A map can be either one.
+- **Status:** New
+- **Answer:** not yet
+- **Decision:** DEC-025
+
+#### Q-067: Format of the project export
+- **Type:** Question
+- **Section:** S18
+- **In your words:** "we will have to finalize the format on what will go in the project export, how will it go in the project export"
+- **What I understood:** The order, layout and design of the full export, including the PDF.
+- **Status:** New
+- **Answer:** not yet
+- **Decision:** -
+
+#### Q-068: Contents of the project export
+- **Type:** Requirement
+- **Section:** S18 (also S17, S26)
+- **In your words:** "So the map will go, the details that were extracted will go, the details section, then the notes, the citations, the findings, the changes that were logged on by the researcher"
+- **What I understood:** It holds the map, details, notes, citations, findings and the researcher's logged changes, such as edited relationships.
+- **Status:** New
+- **Answer:** not yet
+- **Decision:** DEC-026
+
+#### Q-069: Model information at the start
+- **Type:** Requirement
+- **Section:** S18 (also S10)
+- **In your words:** "at the start of each of this will be the model characteristics, like at what temperature the model was at, which model was it"
+- **What I understood:** Each export starts with which AI model was used and its settings. Temperature is the setting for how varied its answers are.
+- **Status:** New
+- **Answer:** not yet
+- **Decision:** DEC-026
+
+---
+
 ## My questions for you
 
 Logged only. No need to answer now. The ones marked "Yes" shape the rest, so they are best answered first.
@@ -537,9 +770,9 @@ Logged only. No need to answer now. The ones marked "Yes" shape the rest, so the
 | ASK-16 | Changing the scope later | If the scope changes after the map is built, what happens to papers already approved? | Q-001, Q-015 |  | Waiting |
 | ASK-17 | Name of a theme | Short name, full sentence, or a short name with a sentence below it? | Q-024 | Yes | Waiting |
 | ASK-18 | Approving themes | Should the researcher approve the themes before the app looks for relationships? You said nothing goes in without approval. | Q-019, Q-021 | Yes | Waiting |
-| ASK-19 | The "why was this wrong?" box | Should it appear for every change, or only for changes to themes and relationships, and not for colour or position? Can the researcher skip it? | Q-036 | Yes | Waiting |
-| ASK-20 | How far a correction reaches | Does it apply to that one link, that map, the whole project, or all future projects? | Q-038 | Yes | Waiting |
-| ASK-21 | What "reinforcement learning" means here | Do you mean saving approved corrections as rules and examples the model must follow? Or training the model itself? We only use outside AI services for now. | Q-036 to Q-039 | Yes | Waiting |
+| ASK-19 | The "why was this wrong?" box | Should it appear for every change, or only for changes to themes and relationships, and not for colour or position? Can the researcher skip it? | Q-036 | Yes | Partly answered: the reason is required (Q-049). Still open: which changes count. |
+| ASK-20 | How far a correction reaches | Does it apply to that one link, that map, the whole project, or all future projects? | Q-038 | Yes | Partly answered: it applies "from then on" (Q-053). Still open: this project only, or all projects. |
+| ASK-21 | What "reinforcement learning" means here | Do you mean saving approved corrections as rules and examples the model must follow? Or training the model itself? We only use outside AI services for now. | Q-036 to Q-039 | Yes | Answered in batch 3: approved feedback is saved and passed to the AI in its prompts (Q-055) |
 | ASK-22 | Pydantic AI | Should it replace LangGraph completely, including long jobs that pause for approval? Or only be used for structured answers? | Q-047 | Yes | Waiting |
 | ASK-23 | Click or zoom | You mentioned opening the edges to see inside a theme. Should both open: a theme (node) and a relationship (edge)? What does each show? | Q-028 |  | Waiting |
 | ASK-24 | Number of themes | Does the app decide how many, or can the researcher choose, for example "about 8"? Are there sub-themes? | Q-020, Q-021 |  | Waiting |
@@ -548,6 +781,19 @@ Logged only. No need to answer now. The ones marked "Yes" shape the rest, so the
 | ASK-27 | Details section | Is it a panel beside the map, a full page, or both? | Q-043 |  | Waiting |
 | ASK-28 | Judges for our experiments | Who can say whether the themes are right: you, other researchers, or published review papers? How many topics should we test? | Q-022, Q-023 |  | Waiting |
 | ASK-29 | If the AI keeps misunderstanding | After how many tries should it stop, and what happens then? | Q-037, Q-045 |  | Waiting |
+| ASK-30 | A reason for every approval | Approving 150 papers would mean writing 150 reasons. Is a reason needed for every yes, or only for a no or a change? Could one reason cover a group? | Q-049, Q-015 | Yes | Waiting |
+| ASK-31 | Applying new feedback | Should saved feedback also update the current map, or only new work? If it updates the map, does the researcher approve those changes first? | Q-053 | Yes | Waiting |
+| ASK-32 | Which one wins | If the researcher's own instructions and their saved feedback disagree, which one does the AI follow? | Q-055, Q-056 | Yes | Waiting |
+| ASK-33 | What leaves in an export | Can the researcher untick parts, such as private notes or the feedback log? Should saved chats be included? | Q-068 | Yes | Waiting |
+| ASK-34 | Form of the reason | Free text, ready-made choices such as "wrong quote" and "wrong relationship", or both? | Q-049 |  | Waiting |
+| ASK-35 | Managing the feedback log | In the side panel, can the researcher edit, switch off or delete an entry? Can they undo its effect? | Q-054 |  | Waiting |
+| ASK-36 | Figures and tables | Should the app read the pictures themselves, or only the text under them (captions)? Reading pictures needs more AI use. | Q-057 |  | Waiting |
+| ASK-37 | The word "suggestions" | Do you mean suggestions from the AI, fixes suggested by the researcher, or both? | Q-062 |  | Waiting |
+| ASK-38 | What can be liked | Only answers, or also themes, relationships and papers? Is a dislike the same as a disapproval that needs a reason? | Q-061, Q-049 |  | Waiting |
+| ASK-39 | Notion | Which part do you like most: the page list on the side, simple pages, comments beside the text, or something else? | Q-063 |  | Waiting |
+| ASK-40 | Exporting a map | The whole map, or only what is on screen? Should opened details and citations be included? | Q-065 |  | Waiting |
+| ASK-41 | Several models | If different AI models made different parts, should the export list all of them, and which part each one made? | Q-069 |  | Waiting |
+| ASK-42 | References for citation tools | The spec promised a reference file for tools like Zotero. PDF or PNG cannot do that job. Leave it out for now? | Q-066 |  | Waiting |
 
 ---
 
@@ -574,6 +820,18 @@ My own thoughts on what could go wrong. Each one needs an answer when we design 
 | RISK-15 | Too many boxes | If every small change opens a box, people will click through without reading. Then the approvals mean nothing. | Q-036, Q-010 |
 | RISK-16 | The map and the details could disagree | If they use separate lanes, they may say different things about the same claim. | Q-041, Q-042 |
 | RISK-17 | Forks drift apart | An old fork may keep showing a claim that newer papers have changed. | Q-034 |
+| RISK-18 | "Never the same mistake again" cannot be promised | Instructions guide an AI model, but do not force it. After a correction, we must test the same case again and show the result. | Q-053, Q-055 |
+| RISK-19 | The log can grow too long | Every entry makes the prompt longer. That uses more of the free allowance, and models follow long lists of rules less well. | Q-055 |
+| RISK-20 | A reason may be a preference, not a fact | "I do not like this finding" and "this quote is wrong" need different handling. Only the second is about evidence. | Q-049, Q-053 |
+| RISK-21 | Forced reasons can become empty | If every click needs a reason, people will type "ok". Then the AI learns nothing useful. | Q-049 |
+| RISK-22 | The AI's explanation may not be its real reason | A model can give a convincing explanation that does not match how it reached the answer. We should test behaviour, not trust the explanation. | Q-050, Q-051 |
+| RISK-23 | "Full text read" can be too generous | Tables, figures or scanned pages may have been skipped without anyone noticing. | Q-057 |
+| RISK-24 | Too much on one screen | Symbols, notes, flags, badges and side panels can bury the map. | Q-058 to Q-064 |
+| RISK-25 | A PDF cannot be clicked open like the app | Quotes and sources must be written out, or the export loses its proof. The "hidden papers" note must be there too. | Q-067, Q-068 |
+| RISK-26 | Exports can leak things | Private notes, unpublished ideas or long copyrighted quotes could be shared by accident. Keys must never be included. | Q-068 |
+| RISK-27 | Model details do not make results repeatable | Companies update models, and the same settings can still give different answers. The export should not suggest otherwise. | Q-069 |
+| RISK-28 | Large maps may not be readable on a page | A map with hundreds of points will be tiny on one PDF page. | Q-065, Q-066 |
+| RISK-29 | Feedback is sent to an outside AI company | Reasons and examples in the log may hold private research ideas. The researcher must know this. | Q-055 |
 
 ---
 
@@ -586,3 +844,7 @@ My own thoughts on what could go wrong. Each one needs an answer when we design 
 ### Batch 2 (2026-12-22)
 
 > The next set of questions is related to the tech behind mind maps as well. So, how does a mind map get built? Like, how does it identify the main themes? What is the framework that we're using for it to identify the main themes? And how do we validate that these are the main themes? Right, because we will have to run some experiments on our own as well to see that our app is working correctly and it is identifying the main themes. It is not missing out on many of the main themes. The accuracy is rightly so. So we have to look into that as well. Then what will be the protocol for it to identify the main Main themes. Well, the main themes be one or two words or full sentences, and then we need to have citations for each of the main themes with evidence. So, how will we design that in the mind map? Like, there is this map, there are edges, there are nodes, and then you can click on one of the edges or you can scroll into the edges and it expands and it lets you see what inside there is in the main theme. Like, you can see the relationships of this main theme with other main themes. Or you can see the citations for this as well. Evidence based, obviously. So we need to decide on that also, what goes in the main themes. How are we going to show this? How are we going to show the mind map? How are we going to identify the main themes, validate them? For accuracy? Then next is, how will it establish relationship between each theme? So what are the protocols for the model to do so? What happens when there is no theme or no relation between two main themes? What will the model do then? How to get the model aligned with it? To prevent any hallucination. If there is no theme, then I want it kept separate. The model need not fill the void just because it is asked to. That leads to a hallucination problem. So we need to keep the model aligned this points towards AI safety and AI alignment. So we need to see how we will do this. And we will need to validate this behavior as well. Also, the researcher is at the full ability they can make their edits to the relation as well and remove the required themes as well. Like, they should be able to fork the original mind map and then they can make their own changes in it. But there will be suggestions as well. Like was said in the V2MD, there can be suggestions as well. To the researcher, like polite flag to point out if the researcher is making a wrong suggestion. But yeah, the researcher has the authority to approve or not approve of a change. Just like in Claude Code, also, if like a researcher makes a change, I want the system to pop up a box saying that why did you think that the above relation or the above thing was wrong, so that the model gets An explanation of what it was doing wrong, and what was expected. Instead, so this is kind of like reinforcement learning. So that the model understands and I need the model to double check it with the researcher. Like if suppose a researcher says that this relation was wrong because so and so, then I want the model to basically show its understanding of it, that okay, so you want okay, so this behavior should actually be like this according to what you said, using an example, show it so that the model is showing a perfect example, and if the researcher approves, then the model can add this new behavior add this new customizability from the researcher in their logs. I will talk about these RL logs later. So this is also a reinforcement learning type of AI safety. Very important for AI safety. And AI alignment is every set of LLM actions or even different tasks which does not even involve actions, they should require protocols and rules. Every of those should require protocol and rules. Protocols and rules are very important. Then I wanted to talk about the details side of the project. Like where which will probably be more rack based if I'm right. Retrieval augmented generation. So are we having different architecture lanes for mind maps and the detail section, or are we going to have a base architecture and then two arms, um, so like is there rag for mind maps as well? How will it be? And like in details section, I wanted like this, that the claim, whatever the claim is, disputes found, findings, paper citations, evidence based. To fill in a relationship, like if they want, the researcher wants to add a new relationship, so they need to specify the label and its definition as it is done for each of the relationships. So there will be a fixed schema, and also note, I think pedantic AI would be very good use here. Rather than landgraph. Ha. Because it is better for schema validation as well. So I think Pydantic AI is good. Specify the label and its definition, what it is, what it is not, so that the model understands better. Can give some sample examples as well. So this is all need to be done by the researcher. So these will be some fields that can be filled out so that the model understands well of what that label is supposed to function as and can make more informed judgments about the relations. Then for AI alignment, it repeats definition. So now the AI will check if it is, getting it. So it will show the researcher that it will repeat the definition what the researcher gave, gives you the meaning, like in its own words, in its own reasoning. The AI will give you the meaning and sample example to showcase what it has understood. So this, so there will be some protocol for AI here as well, format on how to show the answer, fields of what is needed to be asked. And also I like the idea that you said, that A supports B but papers say otherwise, so like a polite flag, as I mentioned before, so the researcher can approve or not approve. So you can add this section as well, and yeah, you can add your thoughts as well. Thoughts as in more problems if you think there are any.
+
+### Batch 3 (2026-12-22)
+
+> Then comes one more set of questions, which is based on instructions. So in the map and the detail section. So as I said before, protocols and instructions for AI safety and AI alignment, like rules, do's, don'ts, creating example scenarios to showcase reasoning, and reinforcement learning. So learning from human drafts or changes when they approve or disapprove, take it in as feedback, asked. So there will be required fields of why they approved or disapproved this, and so that the AI understands, and the AI will show its own understanding again and again. Whenever there are made changes, AI will show its own understanding of it, so that it will be able to better understand the behavior. Take it in as feedback and update the responses, customize responses. So basically, and keep a log of these RL behaviors so that the application gets more customized towards the users. So as and when there are more feedbacks, okay, as and when there are more feedbacks, as and when there are more reasonings, as and when there are more example scenarios, more inclusions, more exclusions. So the model will also give you its own reasoning and its own example scenario, so that you can approve and disapprove, and you can also say what you approve and disapprove in that as well. And so the model will reformat it, and it will show you again. And once it is finalized, it will log your RL behavior, it will log this RL feedback in something which will be used for future purposes. Like from then on, the map gets adaptive. From then on, the system gets adapted and customized to your understanding, so that it does not make the same mistakes again. And these logs will also be shown to the user, like in a side panel. These logs can also be shown. These logs will be passed to the LLM in prompts as well, with proper system instructions. So this is actually becoming a very advanced and good system. They can add their own instructions as a top layer, as you specified. And yes, I like your point where you pointed out that show how much was read. So is was only full text read, or was only abstract read, or only like the results or figures were read. So always show transparency is very important here. Now you have specified some features as well, right, in the v2md, where you said about the like button and the suggestions and the notes and everything. So how will these features be added, like front end side as well? How will they be added? Would it be different tabs, or would it be on the same tab? And how will these features be logged? How will these changes be logged? So like, if if it is liked, then there will be some symbol on that specific thing. If there are notes or suggestions, then a special section would be added in that specific thing. um there will be, or maybe would there be a different section for notes? How will it be structured? Then that is also very important. So you can take inspiration from Notion, sites like Notion. And with there, and if there are some, suppose, new features to check, like to check for some things that you said, will there be different tabs for it? So that is also important. Then yes, exports as well, we need to focus on exports as well. Like in the export, if the person exports something from a project, if they want to export, let's say, the full map, and let's say if they want to export only the map, so they will be exporting only the map. And for now, let's keep everything in PDF or PNG format only. So if it's a map, they will get an option to export it in PDF or PNG. If they want the entire project export, something like that, so they can so we will have to finalize the format on what will go in the project export, how will it go in the project export. So the map will go, the details that were extracted will go, the details section, then the notes, the citations, the findings, the changes that were logged on by the researcher, like in the relationships or in the edges. So the changes that were logged on will go. Um, and also at the start of each of this will be the model characteristics, like at what temperature the model was at, which model was it, and the model characteristics basically. So deciding on the format PDF as well. Now if you have your own questions on each of the part of this, you can add it, and please log it accordingly.

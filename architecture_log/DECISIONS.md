@@ -27,6 +27,13 @@ These come from what you have told me directly.
 | DEC-017 | 2026-12-22 | **Every AI task has a written protocol and rules.** *(Q-040)* | S11, S13, S14 |
 | DEC-018 | 2026-12-22 | **The details section shows** the claim, disputes, findings, paper citations and evidence. *(Q-043)* | S12, S16 |
 | DEC-019 | 2026-12-22 | **New relationships use a fixed form**: label, definition, what it is, what it is not, and examples if wanted. The AI then repeats the meaning in its own words with an example. *(Q-044, Q-045)* | S09 |
+| DEC-020 | 2026-12-22 | **Every protocol contains rules, do's, don'ts and example scenarios** that show the reasoning. Adds to DEC-017. *(Q-048)* | S11, S13, S14 |
+| DEC-021 | 2026-12-22 | **Feedback needs a reason, for approving and disapproving.** The AI shows its understanding, reasoning and an example. The researcher can correct it until it is final, and only then is it logged. Adds to DEC-016. *(Q-049 to Q-052)* | S26 |
+| DEC-022 | 2026-12-22 | **Saved feedback shapes later work.** It is passed to the AI in its prompts, and the researcher can see it. *(Q-053 to Q-055)* | S11, S16, S26 |
+| DEC-023 | 2026-12-22 | **Always show how much of a paper was read**: full text, abstract only, or only certain parts. *(Q-057)* | S04, S16 |
+| DEC-024 | 2026-12-22 | **Liked items carry a visible symbol.** *(Q-061)* | S16, S17 |
+| DEC-025 | 2026-12-22 | **Exports are PDF or PNG only for now.** The map can be exported alone, in either one. *(Q-065, Q-066)* | S18 |
+| DEC-026 | 2026-12-22 | **The project export holds** the map, details, notes, citations, findings and the researcher's logged changes. **Each export starts with the AI model used and its settings.** *(Q-068, Q-069)* | S10, S18 |
 
 ## Waiting for you
 
@@ -48,12 +55,13 @@ We must settle these, so they do not become hidden mistakes.
 | Relationship types | The earlier plan has a fixed list of 8. The spec has 6 ready-made ones plus your own. | S08, S09 |
 | Use of AI when asking questions | The earlier plan says the AI model is optional at question time. The spec promises written answers, which normally need it. | S10, S12 |
 | OpenAlex key | An earlier document says no key is needed. OpenAlex announced that keys are required from February 2026. | S02 |
-| Reinforcement learning | The spec leaves it out. You now describe learning from corrections as "kind of like reinforcement learning". We need one shared meaning (ASK-21). | S26 |
+| Reinforcement learning | The spec leaves it out, but you want the app to learn from feedback. **Meaning now settled (DEC-022):** feedback is saved and passed to the AI in its prompts, and the model is not retrained. The spec wording still needs updating. | S26 |
+| Export formats | The spec promises notes as a document and a reference file for citation tools. You now want PDF or PNG only (DEC-025, ASK-42). | S18 |
 
 ## Notes to remember
 
 - **The product spec needs an update once S03 is settled.** Its steps 3 and 4 do not yet include the scope form, keywords, filters or the live view (DEC-008 to DEC-011).
-- **It also needs an update once S15, S25 and S26 are settled**, for forking maps and learning from corrections (DEC-015, DEC-016).
+- **It also needs an update once S15, S25 and S26 are settled**, for forking maps and learning from corrections (DEC-015, DEC-016). The same goes for S04, S17 and S18: the reading badge, likes and exports (DEC-023 to DEC-026).
 - **If we reuse the old checking code, fix this first.** `utils/nli_verifier.py` reads the checking model's three scores in the wrong order: it takes the "neutral" score as "supports", and "supports" as "neutral". The [model's documentation](https://github.com/UKPLab/sentence-transformers/blob/master/docs/cross_encoder/pretrained_models.md) gives the order as contradiction, entailment, neutral. Past groundedness results are therefore unreliable. Not fixed yet.
 
 ## Form for a full entry

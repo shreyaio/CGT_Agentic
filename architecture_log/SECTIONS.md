@@ -13,7 +13,7 @@ S25 and S26 were added after your second batch of questions. They have the highe
 | S01 | Product scope | Start | Not started |
 | S02 | Paper sources and connections | A | Not started |
 | S03 | Understanding the question and choosing papers | A | Collecting questions |
-| S04 | Reading papers and splitting them up | A | Not started |
+| S04 | Reading papers and splitting them up | A | Collecting questions |
 | S05 | Search and retrieval | A | Collecting questions |
 | S06 | Finding the claims | B | Not started |
 | S07 | Checking claims and giving labels | B | Not started |
@@ -22,14 +22,14 @@ S25 and S26 were added after your second batch of questions. They have the highe
 | S09 | Custom relationships | B | Collecting questions |
 | S10 | AI models and keys | C | Not started |
 | S11 | Prompts and custom instructions | C | Collecting questions |
-| S12 | Asking, checking claims and checking drafts | C | Not started |
+| S12 | Asking, checking claims and checking drafts | C | Collecting questions |
 | S13 | AI safety | C | Not started |
 | S14 | AI alignment and honesty | C | Collecting questions |
 | S26 | Learning from the researcher's corrections | C | Collecting questions |
 | S15 | Mind maps | D | Collecting questions |
 | S16 | Screens and user journey | D | Collecting questions |
-| S17 | Notes, pins, history and feedback | D | Not started |
-| S18 | Taking work out | D | Not started |
+| S17 | Notes, pins, history and feedback | D | Collecting questions |
+| S18 | Taking work out | D | Collecting questions |
 | S19 | Data storage and versions | E | Not started |
 | S20 | App engine and background work | E | Collecting questions |
 | S21 | Accounts, privacy and keys | E | Not started |
@@ -116,7 +116,7 @@ Turns a PDF into clean text, then into small passages that can be searched.
 - Finding the parts of a paper: introduction, methods, results
 - Remembering the exact page and place of every passage, so quotes can open
 - Passage size and splitting method (chunking)
-- "Full paper" and "summary only" badges
+- Badges that show how much was read: full text, abstract only, or certain parts such as results or figures *(Q-057)*
 - Detecting hidden text inside a PDF
 
 **Connects to:** S02, S13
@@ -229,7 +229,8 @@ Chooses which AI model does which job, and works within limits.
 The fixed built-in prompt, plus the researcher's own instructions on top.
 
 **To settle:**
-- A written protocol and rules for every AI task *(Q-040)*
+- A written protocol for every AI task, with rules, do's, don'ts and example scenarios *(Q-040, Q-048)*
+- Adding the researcher's saved feedback to the prompts *(Q-055)*
 - The layers and which one wins: built-in, project, map, question
 - Which jobs custom instructions reach, and which they never reach, such as checking
 - Detecting a conflict and explaining it openly
@@ -288,7 +289,11 @@ Turns a correction into a behaviour the app follows from then on, but only after
 - The box that asks what was wrong and what was expected *(Q-036)*
 - How the AI shows what it understood, with an example *(Q-037)*
 - What is saved, where, and how far it reaches *(Q-038)*
-- The "RL logs" you will explain later *(Q-039)*
+- A required reason for approving or disapproving *(Q-049)*
+- Repeating the understanding step until it is final, then logging it *(Q-050 to Q-052)*
+- How saved feedback changes later maps and answers *(Q-053)*
+- The side panel that shows the feedback log *(Q-054)*
+- Testing that a corrected mistake really stays corrected
 - Rules that clash, and undoing or deleting a saved behaviour
 - Making sure corrections never change what the papers say
 
@@ -320,6 +325,8 @@ Every screen from first visit to daily use.
 **To settle:**
 - The example map, starting a project, approving papers, waiting, exploring
 - The main screen: list, map, details, question box
+- One tab or several, also for *Check a claim* and *Check my draft* *(Q-059, Q-064)*
+- What to borrow from Notion *(Q-063)*
 - The details section: claim, disputes, findings, citations, evidence *(Q-043)*
 - The live activity view, updated in place, with estimated time *(Q-011 to Q-013)*
 - The settings page for keys and instructions
@@ -332,7 +339,10 @@ Every screen from first visit to daily use.
 Everything that helps people come back and continue.
 
 **To settle:**
-- Pins, notes, comments, marks and saved chats
+- Pins, notes, comments, marks and saved chats: how each one looks and works on screen *(Q-058)*
+- Notes inside the item, or in their own section *(Q-062)*
+- A symbol on liked items *(Q-061)*
+- How likes, notes and changes are logged *(Q-060)*
 - Likes and dislikes with reasons, and exactly what they change
 - Suggest a fix, with before, after and undo
 - Pick up where you left off
@@ -345,7 +355,11 @@ Everything that helps people come back and continue.
 Exports that stay honest outside the app.
 
 **To settle:**
-- Map as a picture, notes as a document, references for a citation tool
+- Map alone, as PDF or PNG *(Q-065, Q-066)*
+- The layout and order of the full project export *(Q-067)*
+- Its contents: map, details, notes, citations, findings and logged changes *(Q-068)*
+- AI model and settings at the start of each export *(Q-069)*
+- Whether to drop the reference file for citation tools for now *(ASK-42)*
 - Keeping sources, labels and the "hidden papers" note in exports
 - A full copy of one's own project
 - Read-only sharing, later
