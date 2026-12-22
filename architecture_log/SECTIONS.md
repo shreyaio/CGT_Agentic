@@ -1,8 +1,10 @@
 # Sections of the project
 
-The project is divided into **24 sections**: one on scope, then 23 in 6 groups. Each lists what we must settle. This is a first version: your questions may add, split or merge sections.
+The project is divided into **26 sections**: one on scope, then 25 in 6 groups. Each lists what we must settle. This is a first version: your questions may add, split or merge sections.
 
 All sections are **Not started** unless marked otherwise in the overview.
+
+S25 and S26 were added after your second batch of questions. They have the highest numbers, but sit in the group where they belong.
 
 ## Overview
 
@@ -12,40 +14,48 @@ All sections are **Not started** unless marked otherwise in the overview.
 | S02 | Paper sources and connections | A | Not started |
 | S03 | Understanding the question and choosing papers | A | Collecting questions |
 | S04 | Reading papers and splitting them up | A | Not started |
-| S05 | Search and retrieval | A | Not started |
+| S05 | Search and retrieval | A | Collecting questions |
 | S06 | Finding the claims | B | Not started |
 | S07 | Checking claims and giving labels | B | Not started |
-| S08 | Knowledge graph | B | Not started |
-| S09 | Custom relationships | B | Not started |
+| S25 | Main themes | B | Collecting questions |
+| S08 | Knowledge graph | B | Collecting questions |
+| S09 | Custom relationships | B | Collecting questions |
 | S10 | AI models and keys | C | Not started |
-| S11 | Prompts and custom instructions | C | Not started |
+| S11 | Prompts and custom instructions | C | Collecting questions |
 | S12 | Asking, checking claims and checking drafts | C | Not started |
 | S13 | AI safety | C | Not started |
-| S14 | AI alignment and honesty | C | Not started |
-| S15 | Mind maps | D | Not started |
-| S16 | Screens and user journey | D | Not started |
+| S14 | AI alignment and honesty | C | Collecting questions |
+| S26 | Learning from the researcher's corrections | C | Collecting questions |
+| S15 | Mind maps | D | Collecting questions |
+| S16 | Screens and user journey | D | Collecting questions |
 | S17 | Notes, pins, history and feedback | D | Not started |
 | S18 | Taking work out | D | Not started |
 | S19 | Data storage and versions | E | Not started |
-| S20 | App engine and background work | E | Not started |
+| S20 | App engine and background work | E | Collecting questions |
 | S21 | Accounts, privacy and keys | E | Not started |
-| S22 | Testing and the public trust page | F | Not started |
+| S22 | Testing and the public trust page | F | Collecting questions |
 | S23 | Putting it online and running it | F | Not started |
 | S24 | Reusing or dropping old code, and build order | F | Not started |
 
 ## How the parts connect
 
 ```
-Question ─► S03 choose papers ─► S04 read and split ─► S06 find claims ─► S07 check ─► S08 graph
-              ▲                        │                                   ▲            │
-          S02 sources                  └────────► S05 search ──────────────┘            ▼
-                                                      │                    S09 links  S15 maps
-                                                      ▼                                 │
-                                                 S12 answers ◄──────────────────────────┘
+Building the map
+  S02 sources ─► S03 choose papers ─► S04 read and split ─► S06 find claims
+      ─► S07 check claims ─► S25 find themes ─► S08 link themes ─► S15 mind maps
 
-Behind all of it:  S10 models · S11 prompts · S13 safety · S14 honesty
-                   S19 storage · S20 engine · S21 privacy · S22 testing · S23 running it
+Asking for details
+  question ─► S05 search ─► S12 answer ─► S07 check the answer ─► details section (S16)
+
+S05 search is also used when claims are checked.
+S09 custom relationships and S26 learning from corrections shape S08.
+
+Behind all of it
+  S10 models · S11 prompts · S13 safety · S14 honesty · S19 storage
+  S20 engine · S21 privacy · S22 testing · S23 running it
 ```
+
+This picture is a first sketch. Whether maps and details share one base is still open *(Q-041)*.
 
 ---
 
@@ -121,6 +131,7 @@ Finds the right passages for a question or claim. **Main theme: retrieval qualit
 - Two separate searches: for a claim and against it
 - Results count more than background remarks in a paper
 - Using the graph and citations to find more
+- Whether mind maps also use retrieval, and how *(Q-042)*
 - The "How was this found?" and "What might be missing?" records
 - Learning from "not relevant" and "you missed this"
 
@@ -156,13 +167,27 @@ Tests whether quotes really back a claim, then labels how solid it is. **Main th
 
 **Connects to:** S05, S06
 
+### S25: Main themes
+Finds the main themes across the approved papers and shows the evidence for each.
+
+**To settle:**
+- The framework and the exact protocol for finding themes *(Q-020, Q-021)*
+- Whether a theme is a short name or a sentence *(Q-024)*
+- What goes inside a theme, always with citations and evidence *(Q-025, Q-026)*
+- What to do with papers or claims that fit no theme *(Q-030)*
+- Small but important themes, and getting the same themes each time
+- Whether the researcher approves the themes first
+
+**Connects to:** S06, S07, S08, S15, S22
+
 ### S08: Knowledge graph
 Stores claims, papers, quotes and the links between them. Every map is drawn from it.
 
 **To settle:**
 - What the points and links are, and what each one stores
 - The ready-made relationship types and their exact meanings
-- How links are found and checked
+- How links between themes are found and checked *(Q-029)*
+- What happens when there is no link: themes stay separate *(Q-030, Q-031)*
 - Keeping evidence, the researcher's thinking and the view separate
 - Useful graph questions: what depends on this, where are the conflicts
 - Neo4j or Postgres
@@ -173,8 +198,9 @@ Stores claims, papers, quotes and the links between them. Every map is drawn fro
 Lets researchers define their own links and makes sure the AI understood them.
 
 **To settle:**
-- The form: name, meaning, fitting and non-fitting examples, direction
-- The "show me first" step, and how many samples to show
+- The fixed form: label, definition, what it is, what it is not, examples, direction *(Q-044)*
+- The AI repeats the meaning in its own words with an example, in a fixed format *(Q-045, Q-046)*
+- Trying it on real samples before use, and how many
 - Vague, overlapping or contradictory definitions
 - Applying a new type to the project without huge cost
 - Changing or deleting a type later
@@ -203,6 +229,7 @@ Chooses which AI model does which job, and works within limits.
 The fixed built-in prompt, plus the researcher's own instructions on top.
 
 **To settle:**
+- A written protocol and rules for every AI task *(Q-040)*
 - The layers and which one wins: built-in, project, map, question
 - Which jobs custom instructions reach, and which they never reach, such as checking
 - Detecting a conflict and explaining it openly
@@ -247,11 +274,25 @@ Keeps the app truthful even when that is unwelcome. **Main theme: alignment.**
 - Not flattering, and noticing loaded questions
 - Keeping the writer and the checker separate
 - Making sure likes never change evidence labels
-- Disagreeing politely while keeping the person's work intact
+- Never filling a gap just because it was asked to *(Q-031)*
+- Disagreeing politely, while the researcher decides *(Q-035)*
 - Showing how sure it is, without fake precision
 - The "hidden papers" note
 
 **Connects to:** S07, S11, S15, S17
+
+### S26: Learning from the researcher's corrections
+Turns a correction into a behaviour the app follows from then on, but only after the researcher approves it.
+
+**To settle:**
+- The box that asks what was wrong and what was expected *(Q-036)*
+- How the AI shows what it understood, with an example *(Q-037)*
+- What is saved, where, and how far it reaches *(Q-038)*
+- The "RL logs" you will explain later *(Q-039)*
+- Rules that clash, and undoing or deleting a saved behaviour
+- Making sure corrections never change what the papers say
+
+**Connects to:** S09, S11, S14, S17
 
 ---
 
@@ -261,6 +302,9 @@ Keeps the app truthful even when that is unwelcome. **Main theme: alignment.**
 Overview, section, question and blank maps, and everything people can change on them.
 
 **To settle:**
+- How a map gets built, step by step *(Q-019)*
+- How it is shown, and what opens on click or zoom *(Q-027, Q-028)*
+- Forking a map, editing links and removing themes *(Q-033, Q-034)*
 - What belongs to one map and what is shared by all
 - Splitting a project into sections, by hand or by suggestion
 - Shapes, order, groups, colours, sizes and saved styles
@@ -276,6 +320,7 @@ Every screen from first visit to daily use.
 **To settle:**
 - The example map, starting a project, approving papers, waiting, exploring
 - The main screen: list, map, details, question box
+- The details section: claim, disputes, findings, citations, evidence *(Q-043)*
 - The live activity view, updated in place, with estimated time *(Q-011 to Q-013)*
 - The settings page for keys and instructions
 - Empty, loading and error screens
@@ -328,7 +373,8 @@ The server, the order of steps, and long jobs.
 
 **To settle:**
 - The overall picture: how all the parts talk to each other
-- Whether the steps are run by LangGraph or something simpler, and whether we need "agents" at all
+- One shared base with two arms, or separate lanes for maps and details *(Q-041)*
+- Pydantic AI, LangGraph or something simpler, and whether we need "agents" at all *(Q-047)*
 - Map building as a background job, with live progress
 - Pausing for approval, and resuming after a crash
 - Adding papers without rebuilding everything
@@ -359,6 +405,8 @@ Proves the themes with real numbers.
 **To settle:**
 - Test sets: public ones, such as SciFact (claims matched with evidence), and our own
 - Measuring search, claims, labels, answers and "I don't know"
+- Our own experiments on themes: are they right, and is anything missed? *(Q-022, Q-023)*
+- Testing that unrelated themes stay separate *(Q-032)*
 - Attack tests: hidden orders, and instructions that try to hide evidence
 - Switching one part off at a time to see what truly helps (ablation)
 - Comparing with simple alternatives
@@ -400,11 +448,11 @@ What we carry over, and in which order we build.
 | 2. The one rule | S08, S14 |
 | 3. First visit | S03, S16, S20 |
 | 4. Asking a question | S05, S07, S12 |
-| 5. Mind maps | S14, S15 |
-| 6. Own relationships | S08, S09 |
+| 5. Mind maps | S14, S15, S25 |
+| 6. Own relationships | S08, S09, S26 |
 | 7. Own instructions | S11 |
 | 8. Own accounts | S02, S10, S21 |
-| 9. Coming back | S17, S19 |
+| 9. Coming back | S17, S19, S26 |
 | 10. Extra features | S02, S03, S05, S07, S12, S18 |
 | 11. Main themes and trust page | S05, S13, S14, S22 |
 | 12. Build order | S01, S24 |
@@ -418,10 +466,10 @@ For the extra features: *Read these first* belongs to S03, *Shaky ground* to S07
 1. **S01** scope, and the sign-in question from **S21**
 2. **S20 and S19**, first pass only: the overall picture and what we store
 3. **S02 to S05**: getting and finding evidence
-4. **S06 to S08**: claims, labels and graph
+4. **S06, S07, S25, S08**: claims, labels, themes and graph
 5. **S10, S11, S12**: how the AI works and answers
 6. **S13 and S14**: a full review. Each earlier section also has its own safety and honesty check.
-7. **S09, S15 to S18**: customising and daily use
+7. **S09, S26, S15 to S18**: customising, learning from corrections and daily use
 8. **S19 to S21**, second pass: final details
 9. **S22 to S24**: testing, running and build order
 
