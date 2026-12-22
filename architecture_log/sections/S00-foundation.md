@@ -4,7 +4,7 @@
 
 This section comes before all others. It answers three things: is the old framework good enough, where do we build, and what must we research before choosing our tools?
 
-**Questions:** Q-070 to Q-077 · **Decisions:** DEC-027, DEC-028
+**Questions:** Q-070 to Q-077 · **Decisions:** DEC-027 to DEC-030
 
 ---
 
@@ -46,6 +46,8 @@ This was a **first look, not full research**. Most points come from summaries of
 
 ## 3. What we need to research
 
+*Plan approved on 2026-12-22 (DEC-030). Not started yet.*
+
 **The most important rule: build the test before choosing the tools.** Otherwise we are only guessing.
 
 | Step | What we find out | How |
@@ -86,7 +88,7 @@ This was a **first look, not full research**. Most points come from summaries of
 ## 5. How to proceed
 
 1. Create the new repository and copy the files listed in the [log README](../README.md#moving-to-the-new-repository).
-2. Settle S01 (what is in Version 1) and approve the carry-over list and the research plan above (OPEN-05, OPEN-06).
+2. Settle S01 (what is in Version 1). The carry-over list and the research plan are already approved (DEC-029, DEC-030).
 3. Do R1, then R2 to R5. These decide the base.
 4. Then design the other sections in the order given in [SECTIONS.md](../SECTIONS.md). R6 goes with S25, R7 with S08, and R8 with S20.
 
@@ -115,3 +117,4 @@ This was a **first look, not full research**. Most points come from summaries of
 | Date | Change |
 |---|---|
 | 2026-12-22 | Created: first answer on the old framework, first look at the evidence, research plan |
+| 2026-12-22 | Carry-over list and research plan approved |

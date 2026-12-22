@@ -489,7 +489,7 @@ For the extra features: *Read these first* belongs to S03, *Shaky ground* to S07
 
 ## Suggested order of work
 
-1. **S00** foundation: move to the new repository, approve the carry-over list and the research plan
+1. **S00** foundation: move to the new repository. The carry-over list and the research plan are approved.
 2. **S01** scope, and the sign-in question from **S21**
 3. **Research R1 to R5** from S00: build the test set, then compare methods for finding evidence
 4. **S20 and S19**, first pass only: the overall picture and what we store. Includes R8, the test of Pydantic AI and LangGraph.

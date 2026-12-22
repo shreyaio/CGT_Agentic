@@ -83,8 +83,8 @@ A requirement can be agreed while **how** we build it is still open. That is why
 | Q-071 | Question | Better frameworks, and how they differ | S00 (also S05) | Discussing | DEC-028 |
 | Q-072 | Question | New repository or this one | S00 (also S24) | Answered | DEC-027 |
 | Q-073 | Requirement | Go through all the plans | S00 | Answered | - |
-| Q-074 | Requirement | Research on retrieval architecture | S00 (also S05, S22) | Discussing | DEC-028 |
-| Q-075 | Requirement | What we can reuse | S00 (also S24) | Discussing | - |
+| Q-074 | Requirement | Research on retrieval architecture | S00 (also S05, S22) | Discussing | DEC-028, DEC-030 |
+| Q-075 | Requirement | What we can reuse | S00 (also S24) | Answered | DEC-029 |
 | Q-076 | Question | How to proceed | S00 (also S24) | Answered | - |
 | Q-077 | Requirement | Update the files for the move | S00 | Answered | DEC-027 |
 
@@ -800,17 +800,17 @@ You asked for these in their own section, because everything else is built on th
 - **In your words:** "I think we need to do research on architecture behind retrieval quality"
 - **What I understood:** Do proper research on how good retrieval systems are built before we fix our design.
 - **Status:** Discussing
-- **Answer:** Agreed. The plan has eight steps, and building the test comes first. See [S00](sections/S00-foundation.md), part 3.
-- **Decision:** DEC-028
+- **Answer:** The plan has eight steps, and building the test comes first. See [S00](sections/S00-foundation.md), part 3. You approved it on 2026-12-22. The research itself has not started.
+- **Decision:** DEC-028, DEC-030
 
 #### Q-075: What we can reuse
 - **Type:** Requirement
 - **Section:** S00 (also S24)
 - **In your words:** "which of the framework ideas or sections that we can use in our uh, new project, and you can update that in understanding.md directly"
 - **What I understood:** List the tools and ideas worth carrying over, directly in `UNDERSTANDING.md`.
-- **Status:** Discussing
-- **Answer:** Written as Part A of [UNDERSTANDING.md](../UNDERSTANDING.md): 17 ideas to keep, a list of tools to use, test or drop, and what to leave behind. It needs your approval (OPEN-05).
-- **Decision:** -
+- **Status:** Answered
+- **Answer:** Written as Part A of [UNDERSTANDING.md](../UNDERSTANDING.md): 17 ideas to keep, a list of tools to use, test or drop, and what to leave behind. You approved it on 2026-12-22.
+- **Decision:** DEC-029
 
 #### Q-076: How to proceed
 - **Type:** Question
@@ -947,3 +947,9 @@ My own thoughts on what could go wrong. Each one needs an answer when we design 
 ### Batch 4 (2026-12-22)
 
 > Also, I need you to include this set of questions as well in a different section because it is very, very important because it forms the base of everything. First, this is about the tech stack and the different frameworks that we will be adapting for retrieval. So I need to first see, like I need Claude to first see that if the current framework actually good for, you know, going forward. Is it actually good, or do we need to research some more better frameworks for retrieval quality, and how does it differ from our framework? And yeah, is it a good idea that I should continue working in this repository, or should I create a new repository with an entirely new project so that it is better that it does not mix or something? So that is also one more thing. Should I create a new repository altogether? But you need to take into account the framework of this entire architecture as well. Like you have different architecture plans, and you have architecture v2 as well. You have the implementation plans. So you need to go through this everything, and you need to see the up to date architecture actually of the system. And you already have an understanding.md. So basically, do you think that this current architecture will suffice, or is there some, or do we need to do better research on the architecture behind the retrieval quality? Because I think we need to do research on architecture behind retrieval quality, and I do think that we need to start a new repo. And yeah, so how do you think I should proceed here? Maybe we, like, maybe in understanding.md you can go through all these plans, right? Go through all these architecture plans and everything, and you can see which of the tech stack, or which of the framework will, or which of the framework ideas or sections that we can use in our uh, new project, and you can update that in understanding.md directly, so that it is better. And I think, yeah, we will be starting a new repository. So we will be shifting from this repository. I will have to transfer this understanding.md, the products v2.md, the evidence atlas.spec.md, then these questions.md, decisions.md, and sections.md. I will have to transfer that into the new repository. So I want you to update all that we have decided now in the required files, and then I will create a new repo, and we can get started on that.
+
+### Approval after batch 4 (2026-12-22)
+
+My question was: "Do you approve the carry-over list and the research plan?"
+
+> Approve both

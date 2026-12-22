@@ -8,7 +8,7 @@
 
 # Part A: What we carry over
 
-**Status: proposed.** The list needs your approval (OPEN-05). It is based on all five plans (`architecture-workflow-plan.md`, `implemenation-plan.md`, `CGT_Arch_V2.md`, `implementation-plan-v2.md`, `CGT_V2_Fixes.md`) and on Part B. The first four plans were deleted from the old repository, but are still in its Git history.
+**Status: approved on 2026-12-22 (DEC-029).** Tools marked "test first" or "open" are not final choices. The list is based on all five plans (`architecture-workflow-plan.md`, `implemenation-plan.md`, `CGT_Arch_V2.md`, `implementation-plan-v2.md`, `CGT_V2_Fixes.md`) and on Part B. The first four plans were deleted from the old repository, but are still in its Git history.
 
 **In one line:** carry over the ideas, not the code. `Sxx` points to the section in `architecture_log/SECTIONS.md`.
 

@@ -14,7 +14,7 @@ These come from what you have told me directly.
 | DEC-004 | 2026-12-22 | The built-in prompt structure is **the same for everyone**. Researchers add their own instructions on top. | S11 |
 | DEC-005 | 2026-12-21 | Limits: no GPU, no self-hosted large AI models, free AI services by default, and paid means only a bigger Render server. GitHub comes first, deployment second. *(From `PRODUCT_DIRECTION_V2.md`)* | S10, S20, S23 |
 | DEC-006 | 2026-12-22 | We design the architecture **section by section, over several rounds**, and log every question and decision. | All |
-| DEC-007 | 2026-12-22 | Much of the existing code is outdated. **The design is not based on it.** We decide later what is worth reusing. | S24 |
+| DEC-007 | 2026-12-22 | Much of the existing code is outdated. **The design is not based on it.** We decide later what is worth reusing. *(Decided in DEC-029)* | S24 |
 | DEC-008 | 2026-12-22 | **Scope is required**, entered in a clear form with inclusion and exclusion fields. **Keywords are optional.** *(Q-001, Q-002)* | S03, S16 |
 | DEC-009 | 2026-12-22 | **Nothing goes in without the researcher's approval**: not the search before it is sent, and not the papers before they enter the map. Papers are approved in a checklist. *(Q-010, Q-015)* | S03, S13, S16 |
 | DEC-010 | 2026-12-22 | **The search is fully open to the researcher**: a live view that updates in place with estimated time, and the keywords and pairs used shown with the results. *(Q-011 to Q-013, Q-018)* | S03, S16, S20 |
@@ -36,6 +36,8 @@ These come from what you have told me directly.
 | DEC-026 | 2026-12-22 | **The project export holds** the map, details, notes, citations, findings and the researcher's logged changes. **Each export starts with the AI model used and its settings.** *(Q-068, Q-069)* | S10, S18 |
 | DEC-027 | 2026-12-22 | **Evidence Atlas gets a new repository**, which you create. The planning files move there. The old code does not. The old repository stays as an archive. *(Q-072, Q-077)* | S00, S24 |
 | DEC-028 | 2026-12-22 | **We research retrieval before choosing its design.** The tools named in earlier plans are candidates only. *(Q-071, Q-074)* | S00, S05, S22 |
+| DEC-029 | 2026-12-22 | **The carry-over list is approved** ([UNDERSTANDING.md](../UNDERSTANDING.md), Part A): keep the ideas, write new code. Tools marked "test first" or "open" still need their test or decision. *(Q-075, was OPEN-05)* | S00, S24 |
+| DEC-030 | 2026-12-22 | **The research plan is approved** (R1 to R8 in [S00](sections/S00-foundation.md)), starting with the test set (R1). *(Q-074, was OPEN-06)* | S00, S05, S22 |
 
 ## Waiting for you
 
@@ -47,8 +49,8 @@ My smaller questions are in [QUESTIONS.md](QUESTIONS.md), numbered `ASK-01` onwa
 | OPEN-02 | Which field do we test in first? | Information systems and human-computer interaction | S22 |
 | OPEN-03 | Where does the graph live: Neo4j (a graph database), or Postgres (a regular database)? | Decide in S08. The earlier plan leaned to Postgres because free Neo4j goes to sleep when unused. | S08, S19 |
 | OPEN-04 | Do people need to sign in, or is Version 1 for one person on their own machine? | Decide early, because it changes how keys and data are stored | S21 |
-| OPEN-05 | Do you approve the carry-over list in [UNDERSTANDING.md](../UNDERSTANDING.md), Part A? | Yes: keep the ideas, write new code | S00, S24 |
-| OPEN-06 | Do you approve the research plan (R1 to R8) in [S00](sections/S00-foundation.md)? | Yes, starting with the test set (R1) | S00 |
+| OPEN-05 | Do you approve the carry-over list in [UNDERSTANDING.md](../UNDERSTANDING.md), Part A? | **Approved, see DEC-029** | S00, S24 |
+| OPEN-06 | Do you approve the research plan (R1 to R8) in [S00](sections/S00-foundation.md)? | **Approved, see DEC-030** | S00 |
 
 ## Places where our own documents disagree
 
@@ -64,7 +66,7 @@ We must settle these, so they do not become hidden mistakes.
 
 ## Notes to remember
 
-- **The product spec was brought up to date on 2026-12-22** with DEC-008 to DEC-028. Where something is agreed but its details are open, the spec says so.
+- **The product spec was brought up to date on 2026-12-22** with DEC-008 to DEC-028. DEC-029 and DEC-030 do not change the product. Where something is agreed but its details are open, the spec says so.
 - **If we reuse the old checking code, fix this first.** `utils/nli_verifier.py` reads the checking model's three scores in the wrong order: it takes the "neutral" score as "supports", and "supports" as "neutral". The [model's documentation](https://github.com/UKPLab/sentence-transformers/blob/master/docs/cross_encoder/pretrained_models.md) gives the order as contradiction, entailment, neutral. Past groundedness results are therefore unreliable. Not fixed, because the old code is not carried over. See B-44 in [UNDERSTANDING.md](../UNDERSTANDING.md).
 
 ## Form for a full entry
